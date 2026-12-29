@@ -37,7 +37,10 @@ python3 "$repo/pi/configure_screen.py" "$conf/kiosk.json" "$rotation"
 
 echo "== System settings"
 sudo raspi-config nonint do_boot_behaviour B4   # log in to the desktop automatically
-sudo raspi-config nonint do_wayland W3          # labwc
+# labwc is option W3 in older versions of raspi-config and W2 in newer ones
+labwc=W2
+if grep -q '"W3 Labwc"' "$(command -v raspi-config)"; then labwc=W3; fi
+sudo raspi-config nonint do_wayland "$labwc"
 sudo raspi-config nonint do_blanking 1          # the calendar controls the screen itself
 sudo timedatectl set-timezone Europe/Stockholm
 sudo timedatectl set-ntp true

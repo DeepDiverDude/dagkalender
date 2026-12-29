@@ -15,12 +15,15 @@ while true; do python3 server.py 9>&-; sleep 2; done &
 until curl -s -o /dev/null http://localhost:8080/display.html; do sleep 1; done
 
 browser=$(command -v chromium || command -v chromium-browser)
+# Optional: "gpu": "off" in kiosk.json, if the picture stutters or shows errors.
+graphics=()
+if grep -Eq '"gpu": *"off"' "$HOME/.config/dagkalender/kiosk.json"; then graphics=(--disable-gpu); fi
 while true; do
-  "$browser" --kiosk --app=http://localhost:8080/display.html \
+  "$browser" "${graphics[@]}" --kiosk --app=http://localhost:8080/display.html \
     --user-data-dir="$HOME/.config/dagkalender/browser" \
     --ozone-platform=wayland --password-store=basic --no-memcheck \
     --no-first-run --noerrdialogs --disable-infobars --disable-session-crashed-bubble \
-    --disable-features=Translate --disable-pinch --overscroll-history-navigation=0 \
+    --disable-extensions --disable-component-update --disable-features=Translate --disable-pinch --overscroll-history-navigation=0 \
     --disable-background-timer-throttling --disable-renderer-backgrounding \
     --disable-backgrounding-occluded-windows 9>&-
   sleep 3

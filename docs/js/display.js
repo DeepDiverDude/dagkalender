@@ -46,6 +46,7 @@
     if (text != null) n.textContent = text;
     return n;
   }
+  const setText = (id, text) => { if ($(id).textContent !== text) $(id).textContent = text; };
   const dayMonth = ds => `${+ds.slice(8)} ${MONTHS[+ds.slice(5, 7) - 1]}`;
   const longDate = ds => `${dayMonth(ds)} ${ds.slice(0, 4)}`;
   const isDone = (ds, id) => !!(state.done[ds]?.[id] || state.pending[ds]?.[id]);
@@ -75,15 +76,15 @@
     if (!state.clockOk) {
       // A wrong time is worse than no time: the Pi has no clock of its own after a power cut.
       leaf.removeAttribute("data-day");
-      clock.textContent = "Klockan ställs in. Vänta lite.";
-      $("weekday").textContent = $("daypart").textContent = $("date").textContent = "";
+      setText("clock", "Klockan ställs in. Vänta lite.");
+      ["weekday", "daypart", "date"].forEach(id => setText(id, ""));
       return;
     }
-    leaf.dataset.day = S.weekday(ds);
-    $("weekday").textContent = DAYS[S.weekday(ds)];
-    $("daypart").textContent = dayPart(now.getHours());
-    clock.textContent = S.timeOf(now);
-    $("date").textContent = longDate(ds);
+    if (leaf.dataset.day !== String(S.weekday(ds))) leaf.dataset.day = S.weekday(ds);
+    setText("weekday", DAYS[S.weekday(ds)]);
+    setText("daypart", dayPart(now.getHours()));
+    setText("clock", S.timeOf(now));
+    setText("date", longDate(ds));
   }
 
   function findNext(items, ds) {
@@ -119,41 +120,56 @@
     return boxes.some(b => b.scrollHeight > b.clientHeight + 1 || b.scrollWidth > b.clientWidth + 1) ||
       texts.some(t => t.scrollWidth > t.clientWidth + 1);
   }
-  function largestSize(host, boxes, texts, max) {
-    let low = 2, high = max;
-    const tooBig = px => { host.style.setProperty("--fit", px + "px"); return overflows(boxes, texts); };
-    if (!tooBig(high)) return high;
-    while (high - low > 0.5) {
-      const middle = (low + high) / 2;
-      if (tooBig(middle)) high = middle; else low = middle;
-    }
-    return low;
-  }
+  // Every test forces the browser to redo the layout, which is slow on a Raspberry Pi 3.
+  // So tests are few, and results are remembered per content.
   function fit(host, boxes, max, columnChoices, setColumns) {
     const texts = [...host.querySelectorAll(".title")];
     boxes = [...boxes, ...host.querySelectorAll(".act")];
-    let best = { size: 0 };
+    const fits = px => { host.style.setProperty("--fit", px + "px"); return !overflows(boxes, texts); };
+    let best = { size: 2, columns: columnChoices[0], split: false };
     // Words are kept whole unless a very long one would make all the text much smaller.
     for (const split of [false, true]) {
       host.classList.toggle("split-words", split);
       for (const columns of columnChoices) {
         setColumns(columns);
-        const size = largestSize(host, boxes, texts, max);
-        if (size > best.size * (split ? 1.6 : 1.12)) best = { size, columns, split };
+        // More columns must give clearly larger text, otherwise one test is enough to rule them out.
+        let low = best.size * (split ? 1.6 : 1.12), high = max;
+        if (low >= max || !fits(low)) continue;
+        if (fits(high)) low = high;
+        while (high / low > 1.025) {
+          const middle = Math.sqrt(low * high);
+          if (fits(middle)) low = middle; else high = middle;
+        }
+        best = { size: low, columns, split };
       }
+    }
+    return best;
+  }
+  const remembered = new Map();
+  function fitOnce(key, host, setColumns, search) {
+    key += `|${innerWidth}x${innerHeight}`;
+    let best = remembered.get(key);
+    if (!best) {
+      best = search();
+      if (remembered.size > 60) remembered.clear();
+      remembered.set(key, best);
     }
     host.classList.toggle("split-words", best.split);
     setColumns(best.columns);
     host.style.setProperty("--fit", best.size + "px");
     return best;
   }
-  function fitList(list) {
-    const count = list.querySelectorAll(".act").length;
+  const contentKey = items => JSON.stringify(items.map(a => [a.title, a.note, a.icon, a.time]));
+  function fitList(list, items, where) {
+    const count = items.length;
     if (!count || !list.clientHeight) return null;
-    const max = Math.min(list.clientWidth / 11, list.clientHeight / 7);
-    return fit(list, [list], max, [1, 2, 3].filter(c => c <= count), columns => {
+    const setColumns = columns => {
       list.style.setProperty("--columns", columns);
       list.style.setProperty("--rows", Math.ceil(count / columns));
+    };
+    return fitOnce(where + contentKey(items), list, setColumns, () => {
+      const max = Math.min(list.clientWidth / 11, list.clientHeight / 7);
+      return fit(list, [list], max, [1, 2, 3].filter(c => c <= count), setColumns);
     });
   }
 
@@ -177,12 +193,12 @@
     }));
     if (!items.length && state.clockOk) list.append(el("p", "empty", state.loaded ? "Inget inplanerat idag" : "Hämtar dagens aktiviteter"));
     if (!$("hint").classList.contains("loud")) $("hint").textContent = items.some(a => !isDone(ds, a.id)) ? HINT : "";
-    const newFit = JSON.stringify([items.map(a => [a.title, a.note, a.icon, a.time]), innerWidth, innerHeight]);
+    const newFit = contentKey(items) + innerWidth + "x" + innerHeight;
     if (newFit !== fittedKey || force) {
       const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
       $("today").classList.remove("compact");
-      const best = fitList(list);
-      if (best && best.size < 1.6 * rem) { $("today").classList.add("compact"); fitList(list); }
+      const best = fitList(list, items, "today");
+      if (best && best.size < 1.6 * rem) { $("today").classList.add("compact"); fitList(list, items, "compact"); }
       fittedKey = newFit;
     }
   }
@@ -255,8 +271,7 @@
     if (!state.pending[ds]) return;
     delete state.pending[ds][id];
     if (!Object.keys(state.pending[ds]).length) delete state.pending[ds];
-    saveCache();
-    renderAll();
+    renderSoon();
   }
 
   // ---- Week ----
@@ -275,11 +290,17 @@
     state.view = "today";
     renderAll();
   }
+  let weekKey = "";
   function renderWeek() {
     const body = $("week-body"), single = !!state.openDay;
+    const days = (single ? [state.openDay] : S.weekDates(state.weekOf))
+      .map(ds => ({ ds, items: S.activitiesOn(state.activities, ds) }));
+    const key = JSON.stringify([S.today(), single, innerWidth, innerHeight, days.map(d => [d, d.items.map(a => isDone(d.ds, a.id))])]);
+    if (key === weekKey) return;
+    weekKey = key;
     body.classList.toggle("single", single);
     if (single) {
-      const ds = state.openDay, items = S.activitiesOn(state.activities, ds);
+      const { ds, items } = days[0];
       $("week-title").textContent = `${DAYS[S.weekday(ds)]} ${dayMonth(ds)}`;
       $("week-range").textContent = relativeDay(ds);
       $("week-prev").textContent = "Tillbaka till veckan";
@@ -288,7 +309,7 @@
       stripe.dataset.day = S.weekday(ds);
       list.append(...(items.length ? items.map(a => row(a, ds, false)) : [el("p", "empty", "Inget inplanerat")]));
       body.replaceChildren(stripe, list);
-      fitList(list);
+      fitList(list, items, "day");
       return;
     }
     const dates = S.weekDates(state.weekOf);
@@ -298,7 +319,7 @@
     $("week-prev").textContent = "← Veckan före";
     $("week-next").textContent = "Veckan efter →";
     $("week-next").hidden = false;
-    body.replaceChildren(...dates.map(ds => {
+    body.replaceChildren(...days.map(({ ds, items: planned }) => {
       const d = el("button", "day");
       d.dataset.date = ds;
       const name = el("div", "day-name", DAYS[S.weekday(ds)]);
@@ -306,9 +327,9 @@
       name.append(el("span", "", ds === S.today() ? "Idag" : dayMonth(ds).replace(/(\s\S{3})\S+/, "$1")));
       if (ds === S.today()) d.classList.add("is-today");
       const items = el("div", "day-items");
-      items.append(...S.activitiesOn(state.activities, ds).map(a => {
+      items.append(...planned.map(a => {
         const n = el("div", isDone(ds, a.id) ? "item done" : "item");
-        n.append(el("b", "", (isDone(ds, a.id) ? "✓ " : "") + (a.time || "Hela dagen")), el("i", "", a.icon || ""), el("span", "title", a.title));
+        n.append(el("b", "", a.time || "Hela dagen"), el("i", "", isDone(ds, a.id) ? "✓" : a.icon || ""), el("span", "title", a.title));
         return n;
       }));
       d.append(name, items);
@@ -318,10 +339,12 @@
     const boxes = [...body.querySelectorAll(".day-items")];
     if (!boxes.some(b => b.children.length)) return;
     const upright = innerHeight > innerWidth;
-    fit(body, boxes, upright ? innerWidth / 26 : innerWidth / 60, upright ? [1, 2, 3, 4] : [1, 2], columns => boxes.forEach(b => {
+    const setColumns = columns => boxes.forEach(b => {
       b.style.setProperty("--columns", columns);
       b.style.setProperty("--rows", Math.max(1, Math.ceil(b.children.length / columns)));
-    }));
+    });
+    fitOnce("week" + days.map(d => contentKey(d.items)).join(), body, setColumns, () =>
+      fit(body, boxes, upright ? innerWidth / 26 : innerWidth / 60, upright ? [1, 2, 3, 4] : [1, 2], setColumns));
   }
   $("open-week").addEventListener("click", () => openWeek(S.today()));
   $("week-close").addEventListener("click", closeWeek);
@@ -334,6 +357,11 @@
     if (d) { state.openDay = d.dataset.date; renderWeek(); }
   });
 
+  let renderTimer = 0;
+  function renderSoon() {
+    clearTimeout(renderTimer);
+    renderTimer = setTimeout(() => { saveCache(); renderAll(); }, 50);
+  }
   function renderAll() {
     $("today").hidden = state.view !== "today";
     $("week").hidden = state.view !== "week";
@@ -380,7 +408,7 @@
   }
 
   // ---- Clockwork ----
-  let ticks = 0;
+  let ticks = 0, lastMinute = "";
   function tick() {
     ticks++;
     const now = new Date(), ds = S.today(now);
@@ -393,9 +421,8 @@
     if (!state.asleep) {
       if (state.view === "week" && idle > IDLE_MS) closeWeek();
       renderClock();
-      if (state.view === "today") {
-        renderToday();
-      }
+      const minute = S.timeOf(now) + state.clockOk;
+      if (minute !== lastMinute) { lastMinute = minute; if (state.view === "today") renderToday(); }
     }
     if (state.asleep ? ticks % 2 === 0 : ticks % 30 === 0) sendScreen();
     if (state.kiosk && ticks % 20 === 0) checkLocal();
@@ -418,14 +445,14 @@
     offlineSince = state.connected ? 0 : offlineSince || Date.now();
     const text = store.demo ? "Demoläge" : authProblem ||
       (offlineSince && Date.now() - offlineSince > 60000 ? "Ingen internetanslutning" : "");
-    $("notice").textContent = text;
-    $("notice").hidden = !text;
+    setText("notice", text);
+    if ($("notice").hidden !== !text) $("notice").hidden = !text;
   }
 
   // ---- Data ----
   const gone = err => console.error("Lost access", err);
   function watchDone(ds) {
-    return store.watch(`done/${ds}`, v => { state.done[ds] = v || {}; saveCache(); renderAll(); }, gone);
+    return store.watch(`done/${ds}`, v => { state.done[ds] = v || {}; renderSoon(); }, gone);
   }
   let stopToday = null;
   function watchToday() {
@@ -437,7 +464,7 @@
   function startData() {
     if (started) return;
     started = true;
-    store.watch("activities", v => { state.activities = v || {}; state.loaded = true; saveCache(); renderAll(); }, gone);
+    store.watch("activities", v => { state.activities = v || {}; state.loaded = true; renderSoon(); }, gone);
     store.watch("settings", v => { state.settings = v || {}; saveCache(); }, gone);
     watchToday();
     store.onConnected(up => {

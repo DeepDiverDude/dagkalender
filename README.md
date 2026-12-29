@@ -78,6 +78,7 @@ Pi:n hämtar ändringar från GitHub varje natt kl. 03:30. Aktiviteter uppdatera
 | "Kontot saknar behörighet" | Kontrollera `members` i databasen (steg 1.7) |
 | Bilden blir svart men ljuset är kvar på natten | Lägg till `"screenMethod": "backlight"` i `kiosk.json` (DSI-skärmar) |
 | Skärmen vaknar inte vid tryck på natten | Vissa HDMI-skärmar stänger av touchen när bilden försvinner. Lägg till `"screenMethod": "black"` i `kiosk.json`: bilden blir svart men skärmen hålls igång |
+| Bilden hackar | Lägg till `"gpu": "off"` i `kiosk.json` och starta om |
 | Trycken hamnar fel | Kör `bash pi/install.sh` igen med skärmen inkopplad, och starta om |
 | Komma ur helskärmsläget | Ta bort raden med `# dagkalender` i `~/.config/labwc/autostart` via SSH och starta om |
 
