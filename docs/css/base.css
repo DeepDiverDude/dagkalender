@@ -10,19 +10,21 @@
   font-weight: 300 800;
   unicode-range: U+30-3A;
 }
-/* Weekday colours follow the scheme commonly used for cognitive support in Sweden. */
+/* --d is the colour of a weekday, --t the text on it. colors.js replaces them with the colours chosen in admin.
+   The standard weekday colours follow the scheme commonly used for cognitive support in Sweden. */
 :root {
   --ink: #1b2433; --soft: #4d586b; --line: #c3cad5; --ground: #e9edf2; --sheet: #fff;
-  --ok: #17713a; --ok-wash: #d9f0df;
+  --ok: #17713a; --ok-wash: #d9f0df; --error: #c3202b; --warn: #ffd335;
   --d1: #1c7a40; --d2: #1c5cab; --d3: #fff; --d4: #7b4a25; --d5: #ffd335; --d6: #f7a3c1; --d7: #c3202b;
+  --t1: #fff; --t2: #fff; --t3: var(--ink); --t4: #fff; --t5: var(--ink); --t6: var(--ink); --t7: #fff;
 }
-[data-day] { --day: var(--d3); --on-day: var(--ink); }
-[data-day="1"] { --day: var(--d1); --on-day: #fff; }
-[data-day="2"] { --day: var(--d2); --on-day: #fff; }
-[data-day="4"] { --day: var(--d4); --on-day: #fff; }
-[data-day="5"] { --day: var(--d5); }
-[data-day="6"] { --day: var(--d6); }
-[data-day="7"] { --day: var(--d7); --on-day: #fff; }
+[data-day="1"] { --day: var(--d1); --on-day: var(--t1); }
+[data-day="2"] { --day: var(--d2); --on-day: var(--t2); }
+[data-day="3"] { --day: var(--d3); --on-day: var(--t3); }
+[data-day="4"] { --day: var(--d4); --on-day: var(--t4); }
+[data-day="5"] { --day: var(--d5); --on-day: var(--t5); }
+[data-day="6"] { --day: var(--d6); --on-day: var(--t6); }
+[data-day="7"] { --day: var(--d7); --on-day: var(--t7); }
 *, *::before, *::after { box-sizing: border-box; margin: 0; }
 [hidden] { display: none !important; }
 body {

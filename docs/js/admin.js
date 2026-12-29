@@ -51,6 +51,13 @@
     $("lang").textContent = t("other");
     $("icons").replaceChildren(...ICONS.map(i => choice("radio", "icon", i, i || t("noIcon"))));
     const monday = S.weekStart(S.today());
+    const picked = [...document.querySelectorAll("#day-colors input")].map(i => i.value);
+    $("day-colors").replaceChildren(...Colors.DEFAULT_DAYS.map((c, i) => {
+      const n = el("label", "", dayName(S.addDays(monday, i))), input = el("input");
+      Object.assign(input, { type: "color", name: "dayColor", value: picked[i] || c });
+      n.append(input);
+      return n;
+    }));
     $("weekdays").replaceChildren(...[1, 2, 3, 4, 5, 6, 7].map(d => {
       const n = choice("checkbox", "days", d, dayName(S.addDays(monday, d - 1), "short"));
       n.dataset.day = d;
@@ -145,6 +152,20 @@
     f.start.value = n.start || "22:00";
     f.end.value = n.end || "07:00";
     f.holdSeconds.value = state.settings.holdSeconds || 1.5;
+    fillColors(state.settings.colors);
+  }
+
+  function fillColors(setting) {
+    const colors = Colors.read(setting), f = $("settings").elements;
+    f.colorMode.value = colors.mode;
+    f.same.value = colors.same;
+    document.querySelectorAll("#day-colors input").forEach((input, i) => { input.value = colors.days[i]; });
+    showColorMode();
+  }
+  function showColorMode() {
+    const mode = $("settings").elements.colorMode.value;
+    $("day-colors").hidden = mode !== "weekday";
+    $("same-color").hidden = mode !== "same";
   }
 
   // ---- Editor ----
@@ -227,10 +248,16 @@
   });
 
   // ---- Settings ----
+  $("settings").addEventListener("input", showColorMode);
+  $("reset-colors").addEventListener("click", () => fillColors(null));
   $("settings").addEventListener("submit", e => {
     e.preventDefault();
     const s = e.target.elements;
-    save("settings", { holdSeconds: +s.holdSeconds.value, night: { enabled: s.enabled.checked, start: s.start.value, end: s.end.value } }, t("saved"));
+    const colors = {
+      mode: s.colorMode.value, same: s.same.value,
+      days: [...document.querySelectorAll("#day-colors input")].map(i => i.value).join(",")
+    };
+    save("settings", { colors, holdSeconds: +s.holdSeconds.value, night: { enabled: s.enabled.checked, start: s.start.value, end: s.end.value } }, t("saved"));
   });
   $("change-pin").addEventListener("submit", async e => {
     e.preventDefault();
@@ -322,7 +349,7 @@
     if (started) return;
     started = true;
     store.watch("activities", v => { state.activities = v || {}; render(); }, console.error);
-    store.watch("settings", v => { state.settings = v || {}; }, console.error);
+    store.watch("settings", v => { state.settings = v || {}; Colors.apply(state.settings.colors); }, console.error);
     store.watch("status", v => { state.status = v; render(); }, console.error);
   }
   applyTexts();

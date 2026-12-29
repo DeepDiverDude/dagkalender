@@ -68,19 +68,30 @@
     return { "-1": "Förra veckan", 0: "Den här veckan", 1: "Nästa vecka" }[n] || (n > 0 ? `Om ${n} veckor` : `För ${-n} veckor sedan`);
   }
 
+  function applyColors() {
+    const colors = Colors.apply(state.settings.colors), today = $("today").style;
+    if (colors.mode === "same") {
+      today.setProperty("--day", colors.same);
+      today.setProperty("--on-day", Colors.textOn(colors.same));
+    } else {
+      today.removeProperty("--day");
+      today.removeProperty("--on-day");
+    }
+  }
+
   // ---- Today ----
   function renderClock() {
     const now = new Date(), ds = S.today(now);
-    const leaf = $("leaf"), clock = $("clock");
+    const today = $("today"), clock = $("clock");
     clock.classList.toggle("waiting", !state.clockOk);
     if (!state.clockOk) {
       // A wrong time is worse than no time: the Pi has no clock of its own after a power cut.
-      leaf.removeAttribute("data-day");
+      today.removeAttribute("data-day");
       setText("clock", "Klockan ställs in. Vänta lite.");
       ["weekday", "daypart", "date"].forEach(id => setText(id, ""));
       return;
     }
-    if (leaf.dataset.day !== String(S.weekday(ds))) leaf.dataset.day = S.weekday(ds);
+    if (today.dataset.day !== String(S.weekday(ds))) today.dataset.day = S.weekday(ds);
     setText("weekday", DAYS[S.weekday(ds)]);
     setText("daypart", dayPart(now.getHours()));
     setText("clock", S.timeOf(now));
@@ -468,7 +479,7 @@
     if (started) return;
     started = true;
     store.watch("activities", v => { state.activities = v || {}; state.loaded = true; renderSoon(); }, gone);
-    store.watch("settings", v => { state.settings = v || {}; saveCache(); }, gone);
+    store.watch("settings", v => { state.settings = v || {}; saveCache(); applyColors(); }, gone);
     watchToday();
     store.onConnected(up => {
       state.connected = up;
@@ -499,6 +510,7 @@
 
   async function main() {
     loadCache();
+    applyColors();
     state.date = S.today();
     if (isKioskHost) await checkLocal();
     $("admin-link").hidden = state.kiosk;

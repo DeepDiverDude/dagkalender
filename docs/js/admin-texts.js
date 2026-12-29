@@ -18,7 +18,7 @@ window.ADMIN_TEXTS = {
     saved: "Saved", deleted: "Deleted", saveFailed: "Could not save. Check the connection and try again.",
     markDone: "Mark as done", unmarkDone: "Remove done mark", skipDay: "Skip this day only", skipped: "Removed from this day", doneAt: "Done {0}", ended: "Ended",
     night: "Night mode", nightOn: "Turn the screen off at night", nightFrom: "Off from", nightTo: "On again at", nightHelp: "A touch turns the screen on. It goes dark again after one minute.",
-    hold: "Marking as done", holdSeconds: "Seconds to hold a finger on an activity", saveSettings: "Save settings",
+    hold: "Marking as done", holdSeconds: "Seconds to hold a finger on an activity", saveSettings: "Save settings", colors: "Colours", colorsHelp: "Used behind the clock at the top and in the bar at the bottom. The text becomes dark or light by itself.", colorWeekday: "One colour for each weekday", colorSame: "The same colour every day", color: "Colour", resetColors: "Use the standard colours",
     changePin: "Change PIN", pinDefault: "The PIN is still 1234. Change it.", newPin: "New PIN (4 to 8 digits)", repeatPin: "Repeat new PIN", pinHelp: "The PIN is shared by everyone who administers the calendar.", savePin: "Save PIN", pinMismatch: "The two PINs are not the same."
   },
   sv: {
@@ -40,7 +40,7 @@ window.ADMIN_TEXTS = {
     saved: "Sparat", deleted: "Borttagen", saveFailed: "Det gick inte att spara. Kontrollera anslutningen och försök igen.",
     markDone: "Markera som klar", unmarkDone: "Ta bort klarmarkering", skipDay: "Hoppa över bara den här dagen", skipped: "Borttagen från den här dagen", doneAt: "Klar {0}", ended: "Avslutad",
     night: "Nattläge", nightOn: "Släck skärmen på natten", nightFrom: "Släck från", nightTo: "Tänd igen", nightHelp: "Ett tryck tänder skärmen. Den släcks igen efter en minut.",
-    hold: "Klarmarkering", holdSeconds: "Sekunder man håller fingret på en aktivitet", saveSettings: "Spara inställningar",
+    hold: "Klarmarkering", holdSeconds: "Sekunder man håller fingret på en aktivitet", saveSettings: "Spara inställningar", colors: "Färger", colorsHelp: "Används bakom klockan överst och i fältet längst ner. Texten blir mörk eller ljus av sig själv.", colorWeekday: "En färg för varje veckodag", colorSame: "Samma färg alla dagar", color: "Färg", resetColors: "Använd standardfärgerna",
     changePin: "Byt pinkod", pinDefault: "Pinkoden är fortfarande 1234. Byt den.", newPin: "Ny pinkod (4 till 8 siffror)", repeatPin: "Upprepa ny pinkod", pinHelp: "Pinkoden är gemensam för alla som administrerar kalendern.", savePin: "Spara pinkod", pinMismatch: "Pinkoderna är inte lika."
   }
 };

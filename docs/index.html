@@ -66,6 +66,13 @@
         <p class="help" data-t="nightHelp"></p>
         <h2 data-t="hold"></h2>
         <label><span data-t="holdSeconds"></span><input type="number" name="holdSeconds" min="0.5" max="5" step="0.5" required></label>
+        <h2 data-t="colors"></h2>
+        <p class="help" data-t="colorsHelp"></p>
+        <label class="check"><input type="radio" name="colorMode" value="weekday"><span data-t="colorWeekday"></span></label>
+        <div id="day-colors" class="colors"></div>
+        <label class="check"><input type="radio" name="colorMode" value="same"><span data-t="colorSame"></span></label>
+        <div id="same-color" class="colors"><label><span data-t="color"></span><input type="color" name="same"></label></div>
+        <button type="button" id="reset-colors" data-t="resetColors"></button>
         <button class="primary" data-t="saveSettings"></button>
       </form>
       <form id="change-pin" class="card">
@@ -130,6 +137,7 @@
 <script src="firebase-config.js"></script>
 <script src="vendor/firebase.js"></script>
 <script src="js/schedule.js"></script>
+<script src="js/colors.js"></script>
 <script src="js/store.js"></script>
 <script src="js/admin-texts.js"></script>
 <script src="js/admin.js"></script>

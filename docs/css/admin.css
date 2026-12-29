@@ -3,15 +3,18 @@ h1 { font-size: 1.45rem; } h2 { font-size: 1.2rem; }
 button, .button { min-height: 44px; padding: .45rem .9rem; background: var(--sheet); border: 1.5px solid var(--ink); border-radius: 6px; font-weight: 600; text-decoration: none; color: var(--ink); display: inline-flex; align-items: center; justify-content: center; }
 button:hover, .button:hover { background: var(--ground); }
 .primary { background: var(--ink); color: #fff; } .primary:hover { background: var(--soft); }
-.danger { color: var(--d7); border-color: var(--d7); }
+.danger { color: var(--error); border-color: var(--error); }
 .plain { border: 0; background: none; text-decoration: underline; font-weight: 500; }
 input, select { width: 100%; min-height: 46px; padding: .5rem .7rem; border: 1.5px solid var(--soft); border-radius: 6px; background: #fff; }
+input[type=color] { padding: 3px; cursor: pointer; }
+input[type=radio] { width: 24px; min-height: 24px; accent-color: var(--ink); }
+.colors { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: .7rem; width: 100%; }
 input[type=checkbox] { width: 24px; min-height: 24px; accent-color: var(--ink); }
 label { display: grid; gap: .3rem; font-weight: 600; }
 label.check { display: flex; align-items: center; gap: .6rem; }
 fieldset { border: 0; padding: 0; min-width: 0; } legend { font-weight: 600; padding: 0; margin-bottom: .3rem; }
-.error { color: var(--d7); font-weight: 600; } .error:empty { display: none; }
-.warn { background: var(--d5); padding: .5rem .7rem; border-radius: 6px; font-weight: 500; }
+.error { color: var(--error); font-weight: 600; } .error:empty { display: none; }
+.warn { background: var(--warn); padding: .5rem .7rem; border-radius: 6px; font-weight: 500; }
 .help { color: var(--soft); }
 .row { display: flex; align-items: center; justify-content: space-between; gap: .6rem; flex-wrap: wrap; } .grow { flex: 1; }
 .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .9rem; align-items: end; }
@@ -24,11 +27,11 @@ fieldset { border: 0; padding: 0; min-width: 0; } legend { font-weight: 600; pad
 .top-in { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
 #screen-status { flex: 1 1 14rem; font-weight: 500; }
 #screen-status::before { content: ""; display: inline-block; width: .7em; height: .7em; border-radius: 50%; background: var(--soft); margin-right: .5em; }
-#screen-status.on::before { background: var(--ok); } #screen-status.off::before { background: var(--d7); }
+#screen-status.on::before { background: var(--ok); } #screen-status.off::before { background: var(--error); }
 #tabs { padding-block: 0; gap: 0; }
 #tabs button { border: 0; border-radius: 0; border-bottom: 4px solid transparent; background: none; }
 #tabs button[aria-current] { border-color: var(--ink); }
-.demo { background: var(--d5); text-align: center; padding: .5rem 1rem; font-weight: 500; }
+.demo { background: var(--warn); text-align: center; padding: .5rem 1rem; font-weight: 500; }
 
 .week-nav { display: flex; align-items: center; gap: .6rem; margin: .5rem 0 1rem; flex-wrap: wrap; }
 .week-nav > div { min-width: 11rem; text-align: center; }
