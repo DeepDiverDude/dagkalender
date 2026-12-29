@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<title>Calendar admin</title>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+<form id="login" class="gate" hidden>
+  <h1 data-t="login"></h1>
+  <label><span data-t="email"></span><input name="email" type="email" autocomplete="username" required></label>
+  <label><span data-t="password"></span><input name="password" type="password" autocomplete="current-password" required></label>
+  <p class="error" role="alert"></p>
+  <button class="primary" data-t="login"></button>
+</form>
+
+<form id="pin" class="gate" hidden>
+  <h1 data-t="enterPin"></h1>
+  <input name="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" data-label="enterPin" required>
+  <p class="error" role="alert"></p>
+  <button class="primary" data-t="unlock"></button>
+  <button type="button" id="pin-logout" class="plain" data-t="logout"></button>
+</form>
+
+<div id="app" hidden>
+  <header class="top">
+    <div class="top-in">
+      <p id="screen-status"></p>
+      <a class="button" href="display.html" data-t="viewScreen"></a>
+      <button id="lock" data-t="lock"></button>
+      <button id="lang"></button>
+    </div>
+    <nav class="top-in" id="tabs">
+      <button data-tab="week" data-t="week"></button>
+      <button data-tab="all" data-t="allActivities"></button>
+      <button data-tab="settings" data-t="settings"></button>
+    </nav>
+  </header>
+  <p id="demo" class="demo" data-t="demo" hidden></p>
+  <main>
+    <section id="tab-week">
+      <div class="week-nav">
+        <button id="prev" data-t="prevWeek"></button>
+        <div><h1 id="week-title"></h1><p id="week-range"></p></div>
+        <button id="next" data-t="nextWeek"></button>
+        <button id="this-week" data-t="thisWeek"></button>
+      </div>
+      <div id="days"></div>
+    </section>
+    <section id="tab-all" hidden>
+      <div class="row"><h1 data-t="allActivities"></h1><button id="add" class="primary" data-t="addActivity"></button></div>
+      <div id="all"></div>
+    </section>
+    <section id="tab-settings" hidden>
+      <form id="settings" class="card">
+        <h2 data-t="night"></h2>
+        <label class="check"><input type="checkbox" name="enabled"><span data-t="nightOn"></span></label>
+        <div class="pair">
+          <label><span data-t="nightFrom"></span><input type="time" name="start" required></label>
+          <label><span data-t="nightTo"></span><input type="time" name="end" required></label>
+        </div>
+        <p class="help" data-t="nightHelp"></p>
+        <h2 data-t="hold"></h2>
+        <label><span data-t="holdSeconds"></span><input type="number" name="holdSeconds" min="0.5" max="5" step="0.5" required></label>
+        <button class="primary" data-t="saveSettings"></button>
+      </form>
+      <form id="change-pin" class="card">
+        <h2 data-t="changePin"></h2>
+        <p id="pin-default" class="warn" data-t="pinDefault" hidden></p>
+        <div class="pair">
+          <label><span data-t="newPin"></span><input type="password" name="a" inputmode="numeric" pattern="[0-9]{4,8}" maxlength="8" autocomplete="off" required></label>
+          <label><span data-t="repeatPin"></span><input type="password" name="b" inputmode="numeric" pattern="[0-9]{4,8}" maxlength="8" autocomplete="off" required></label>
+        </div>
+        <p class="help" data-t="pinHelp"></p>
+        <p class="error" role="alert"></p>
+        <button class="primary" data-t="savePin"></button>
+      </form>
+      <button id="logout" data-t="logout"></button>
+    </section>
+  </main>
+</div>
+
+<dialog id="editor">
+  <form id="form" method="dialog">
+    <h2 id="form-title"></h2>
+    <div id="occurrence" class="occurrence" hidden>
+      <p id="occurrence-date"></p>
+      <button type="button" id="toggle-done"></button>
+      <button type="button" id="skip" data-t="skipDay"></button>
+    </div>
+    <label><span data-t="title"></span><input name="title" maxlength="80" required autocomplete="off"></label>
+    <fieldset><legend data-t="icon"></legend><div id="icons" class="icons"></div></fieldset>
+    <label><span data-t="note"></span><input name="note" maxlength="200" autocomplete="off"></label>
+    <label class="check"><input type="checkbox" name="allDay"><span data-t="allDay"></span></label>
+    <label id="time-field"><span data-t="time"></span><input type="time" name="time"></label>
+    <p id="night-warning" class="warn" data-t="nightWarning" hidden></p>
+    <label><span data-t="repeat"></span>
+      <select name="repeat">
+        <option value="once" data-t="once"></option><option value="daily" data-t="daily"></option>
+        <option value="weekly" data-t="weekly"></option><option value="monthly" data-t="monthly"></option>
+        <option value="yearly" data-t="yearly"></option>
+      </select></label>
+    <div id="weekly">
+      <fieldset><legend data-t="onDays"></legend><div id="weekdays" class="weekdays"></div></fieldset>
+      <label><span data-t="interval"></span>
+        <select name="interval"><option value="1" data-t="every1"></option><option value="2" data-t="every2"></option><option value="3" data-t="every3"></option><option value="4" data-t="every4"></option></select></label>
+    </div>
+    <div class="pair">
+      <label><span id="date-label"></span><input type="date" name="date" required></label>
+      <label id="end-field"><span data-t="end"></span><input type="date" name="end"></label>
+    </div>
+    <p class="error" role="alert"></p>
+    <div class="row">
+      <button type="button" id="delete" class="danger" data-t="delete"></button>
+      <span class="grow"></span>
+      <button type="button" id="cancel" data-t="cancel"></button>
+      <button type="submit" class="primary" data-t="save"></button>
+    </div>
+  </form>
+</dialog>
+<p id="toast" role="status" hidden></p>
+
+<script src="firebase-config.js"></script>
+<script src="vendor/firebase.js"></script>
+<script src="js/schedule.js"></script>
+<script src="js/store.js"></script>
+<script src="js/admin-texts.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>

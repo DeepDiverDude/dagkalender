@@ -1,0 +1,492 @@
+// The wall screen. Texts on this page are in Swedish because the person using it reads Swedish.
+(function () {
+  "use strict";
+  const S = Schedule;
+  const $ = id => document.getElementById(id);
+  const DAYS = ["", "Måndag", "Tisdag", "Onsdag", "Torsdag", "Fredag", "Lördag", "Söndag"];
+  const MONTHS = ["januari", "februari", "mars", "april", "maj", "juni", "juli", "augusti", "september", "oktober", "november", "december"];
+  const HINT = "Håll fingret på en aktivitet när den är klar";
+  const HINT_KEEP = "Håll kvar fingret lite längre";
+  const AWAKE_MS = 60000;   // how long the screen stays on after a touch at night
+  const IDLE_MS = 90000;    // the week view returns to today after this long without a touch
+  const NEXT_GRACE_MIN = 60; // an activity counts as current for this long after its start time
+
+  const store = createStore();
+  const isKioskHost = ["localhost", "127.0.0.1"].includes(location.hostname);
+  const state = {
+    activities: {}, settings: {}, done: {}, pending: {}, loaded: false,
+    clockOk: true, connected: false, kiosk: false, date: "", view: "today", weekOf: "", openDay: "",
+    lastTouch: 0, asleep: false, version: null
+  };
+
+  // ---- Local cache, so the screen works after a restart without internet ----
+  const cacheKey = store.demo ? "display-demo" : "display";
+  function loadCache() {
+    try {
+      const c = JSON.parse(localStorage.getItem(cacheKey));
+      if (!c) return;
+      Object.assign(state, { activities: c.activities || {}, settings: c.settings || {}, done: c.done || {}, pending: c.pending || {} });
+      state.loaded = true;
+    } catch {}
+  }
+  function saveCache() {
+    const keep = S.addDays(S.today(), -14);
+    const recent = o => Object.fromEntries(Object.entries(o).filter(([d]) => d >= keep));
+    try {
+      localStorage.setItem(cacheKey, JSON.stringify({
+        activities: state.activities, settings: state.settings, done: recent(state.done), pending: state.pending
+      }));
+    } catch {}
+  }
+
+  // ---- Small helpers ----
+  function el(tag, cls, text) {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  const dayMonth = ds => `${+ds.slice(8)} ${MONTHS[+ds.slice(5, 7) - 1]}`;
+  const longDate = ds => `${dayMonth(ds)} ${ds.slice(0, 4)}`;
+  const isDone = (ds, id) => !!(state.done[ds]?.[id] || state.pending[ds]?.[id]);
+  const minutes = t => +t.slice(0, 2) * 60 + +t.slice(3);
+  function dayPart(h) {
+    if (h < 5) return "natt";
+    if (h < 9) return "morgon";
+    if (h < 12) return "förmiddag";
+    if (h < 18) return "eftermiddag";
+    if (h < 23) return "kväll";
+    return "natt";
+  }
+  function relativeDay(ds) {
+    const n = S.diffDays(ds, S.today());
+    return { "-1": "igår", 0: "idag", 1: "imorgon" }[n] || (n > 0 ? `om ${n} dagar` : `för ${-n} dagar sedan`);
+  }
+  function relativeWeek(ds) {
+    const n = S.diffDays(S.weekStart(ds), S.weekStart(S.today())) / 7;
+    return { "-1": "Förra veckan", 0: "Den här veckan", 1: "Nästa vecka" }[n] || (n > 0 ? `Om ${n} veckor` : `För ${-n} veckor sedan`);
+  }
+
+  // ---- Today ----
+  function renderClock() {
+    const now = new Date(), ds = S.today(now);
+    const leaf = $("leaf"), clock = $("clock");
+    clock.classList.toggle("waiting", !state.clockOk);
+    if (!state.clockOk) {
+      // A wrong time is worse than no time: the Pi has no clock of its own after a power cut.
+      leaf.removeAttribute("data-day");
+      clock.textContent = "Klockan ställs in. Vänta lite.";
+      $("weekday").textContent = $("daypart").textContent = $("date").textContent = "";
+      return;
+    }
+    leaf.dataset.day = S.weekday(ds);
+    $("weekday").textContent = DAYS[S.weekday(ds)];
+    $("daypart").textContent = dayPart(now.getHours());
+    clock.textContent = S.timeOf(now);
+    $("date").textContent = longDate(ds);
+  }
+
+  function findNext(items, ds) {
+    const now = minutes(S.timeOf());
+    return items.find(a => a.time && !isDone(ds, a.id) && minutes(a.time) >= now - NEXT_GRACE_MIN);
+  }
+
+  function row(a, ds, interactive) {
+    const n = el(interactive ? "button" : "div", "act");
+    n.dataset.id = a.id;
+    if (interactive) n.append(el("span", "fill"));
+    n.append(el("span", a.time ? "time" : "time allday", a.time || "Hela dagen"));
+    n.append(el("span", "icon", a.icon || ""));
+    const text = el("span");
+    text.append(el("div", "title", a.title));
+    if (a.note) text.append(el("div", "note", a.note));
+    const mark = el("span", "mark");
+    n.append(text, mark);
+    if (isDone(ds, a.id)) {
+      n.classList.add("done");
+      const c = el("span", "check");
+      c.setAttribute("role", "img");
+      c.setAttribute("aria-label", "Klar");
+      c.innerHTML = '<svg viewBox="0 0 24 24"><path d="M4 13l5 5L20 6"/></svg>';
+      mark.append(c);
+    }
+    return n;
+  }
+
+  // ---- Making everything fit without scrolling ----
+  // Finds the largest text size (and number of columns) at which nothing overflows.
+  function overflows(boxes, texts) {
+    return boxes.some(b => b.scrollHeight > b.clientHeight + 1 || b.scrollWidth > b.clientWidth + 1) ||
+      texts.some(t => t.scrollWidth > t.clientWidth + 1);
+  }
+  function largestSize(host, boxes, texts, max) {
+    let low = 2, high = max;
+    const tooBig = px => { host.style.setProperty("--fit", px + "px"); return overflows(boxes, texts); };
+    if (!tooBig(high)) return high;
+    while (high - low > 0.5) {
+      const middle = (low + high) / 2;
+      if (tooBig(middle)) high = middle; else low = middle;
+    }
+    return low;
+  }
+  function fit(host, boxes, max, columnChoices, setColumns) {
+    const texts = [...host.querySelectorAll(".title")];
+    boxes = [...boxes, ...host.querySelectorAll(".act")];
+    let best = { size: 0 };
+    // Words are kept whole unless a very long one would make all the text much smaller.
+    for (const split of [false, true]) {
+      host.classList.toggle("split-words", split);
+      for (const columns of columnChoices) {
+        setColumns(columns);
+        const size = largestSize(host, boxes, texts, max);
+        if (size > best.size * (split ? 1.6 : 1.12)) best = { size, columns, split };
+      }
+    }
+    host.classList.toggle("split-words", best.split);
+    setColumns(best.columns);
+    host.style.setProperty("--fit", best.size + "px");
+    return best;
+  }
+  function fitList(list) {
+    const count = list.querySelectorAll(".act").length;
+    if (!count || !list.clientHeight) return null;
+    const max = Math.min(list.clientWidth / 11, list.clientHeight / 7);
+    return fit(list, [list], max, [1, 2, 3].filter(c => c <= count), columns => {
+      list.style.setProperty("--columns", columns);
+      list.style.setProperty("--rows", Math.ceil(count / columns));
+    });
+  }
+
+  let holding = null, renderedKey = "", fittedKey = "", rerenderWanted = false;
+  function renderToday(force) {
+    if (holding) { rerenderWanted = true; return; }
+    const ds = S.today(), list = $("list");
+    const items = state.clockOk ? S.activitiesOn(state.activities, ds) : [];
+    const next = findNext(items, ds);
+    const isNow = next && minutes(next.time) <= minutes(S.timeOf());
+    const key = JSON.stringify([ds, state.clockOk, state.loaded, items, items.map(a => isDone(ds, a.id)), next?.id, isNow]);
+    if (key === renderedKey && !force) return;
+    renderedKey = key;
+    list.replaceChildren(...items.map(a => {
+      const n = row(a, ds, true);
+      if (next && a.id === next.id) {
+        n.classList.add("next");
+        n.querySelector(".mark").append(el("span", "tag", isNow ? "Nu" : "Härnäst"));
+      }
+      return n;
+    }));
+    if (!items.length && state.clockOk) list.append(el("p", "empty", state.loaded ? "Inget inplanerat idag" : "Hämtar dagens aktiviteter"));
+    if (!$("hint").classList.contains("loud")) $("hint").textContent = items.some(a => !isDone(ds, a.id)) ? HINT : "";
+    const newFit = JSON.stringify([items.map(a => [a.title, a.note, a.icon, a.time]), innerWidth, innerHeight]);
+    if (newFit !== fittedKey || force) {
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+      $("today").classList.remove("compact");
+      const best = fitList(list);
+      if (best && best.size < 1.6 * rem) { $("today").classList.add("compact"); fitList(list); }
+      fittedKey = newFit;
+    }
+  }
+
+  // ---- Press and hold to mark as done ----
+  let hintTimer;
+  function cancelHold(tooShort) {
+    if (!holding) return;
+    clearTimeout(holding.timer);
+    holding.node.classList.remove("holding");
+    holding = null;
+    if (tooShort) {
+      $("hint").textContent = HINT_KEEP;
+      $("hint").classList.add("loud");
+      clearTimeout(hintTimer);
+      hintTimer = setTimeout(() => { $("hint").classList.remove("loud"); renderToday(true); }, 4000);
+    }
+    if (rerenderWanted) { rerenderWanted = false; renderToday(); }
+  }
+  $("list").addEventListener("pointerdown", e => {
+    const node = e.target.closest(".act");
+    if (!node || node.classList.contains("done") || holding || !e.isPrimary) return;
+    const seconds = Math.min(5, Math.max(0.5, +state.settings.holdSeconds || 1.5));
+    node.style.setProperty("--hold", seconds + "s");
+    const ds = S.today(), id = node.dataset.id;
+    holding = { node, x: e.clientX, y: e.clientY, timer: setTimeout(() => { cancelHold(false); ask(ds, id); }, seconds * 1000) };
+    node.classList.add("holding");
+  });
+  addEventListener("pointermove", e => {
+    if (holding && Math.hypot(e.clientX - holding.x, e.clientY - holding.y) > 40) cancelHold(false);
+  });
+  addEventListener("pointerup", () => cancelHold(true));
+  addEventListener("pointercancel", () => cancelHold(false));
+  addEventListener("contextmenu", e => { if (!e.target.closest("input")) e.preventDefault(); });
+
+  // The question must be answered before anything is saved.
+  let asked = null;
+  function ask(ds, id) {
+    const a = state.activities[id];
+    if (!a) return;
+    asked = { ds, id, at: Date.now() };
+    $("ask-icon").textContent = a.icon || "";
+    $("ask-title").textContent = a.title;
+    $("ask").hidden = false;
+  }
+  function closeAsk() { asked = null; $("ask").hidden = true; }
+  // The finger is still down when the question appears; ignore taps until it has settled.
+  const answer = fn => () => { if (asked && Date.now() - asked.at > 500) fn(); };
+  $("ask-no").addEventListener("click", answer(closeAsk));
+  $("ask-yes").addEventListener("click", answer(() => { const { ds, id } = asked; closeAsk(); markDone(ds, id); }));
+
+  function markDone(ds, id) {
+    (state.pending[ds] ??= {})[id] = Date.now();
+    saveCache();
+    renderAll();
+    sendPending();
+  }
+  // Marks made while offline are kept locally and sent when the connection returns.
+  function sendPending() {
+    for (const [ds, ids] of Object.entries(state.pending)) {
+      for (const [id, at] of Object.entries(ids)) {
+        store.set(`done/${ds}/${id}`, at).then(() => {
+          (state.done[ds] ??= {})[id] = at;
+          forget(ds, id);
+        }).catch(err => { console.error("Could not save", err); if (err.code === "PERMISSION_DENIED") forget(ds, id); });
+      }
+    }
+  }
+  function forget(ds, id) {
+    if (!state.pending[ds]) return;
+    delete state.pending[ds][id];
+    if (!Object.keys(state.pending[ds]).length) delete state.pending[ds];
+    saveCache();
+    renderAll();
+  }
+
+  // ---- Week ----
+  let stopWeek = [];
+  function openWeek(ds) {
+    state.view = "week";
+    state.weekOf = S.weekStart(ds);
+    state.openDay = "";
+    stopWeek.forEach(stop => stop());
+    stopWeek = S.weekDates(ds).filter(d => d !== state.date).map(d => watchDone(d));
+    renderAll();
+  }
+  function closeWeek() {
+    stopWeek.forEach(stop => stop());
+    stopWeek = [];
+    state.view = "today";
+    renderAll();
+  }
+  function renderWeek() {
+    const body = $("week-body"), single = !!state.openDay;
+    body.classList.toggle("single", single);
+    if (single) {
+      const ds = state.openDay, items = S.activitiesOn(state.activities, ds);
+      $("week-title").textContent = `${DAYS[S.weekday(ds)]} ${dayMonth(ds)}`;
+      $("week-range").textContent = relativeDay(ds);
+      $("week-prev").textContent = "Tillbaka till veckan";
+      $("week-next").hidden = true;
+      const stripe = el("div", "stripe"), list = el("div", "list");
+      stripe.dataset.day = S.weekday(ds);
+      list.append(...(items.length ? items.map(a => row(a, ds, false)) : [el("p", "empty", "Inget inplanerat")]));
+      body.replaceChildren(stripe, list);
+      fitList(list);
+      return;
+    }
+    const dates = S.weekDates(state.weekOf);
+    $("week-title").textContent = relativeWeek(state.weekOf);
+    $("week-range").textContent = `Vecka ${S.isoWeek(state.weekOf)}` +
+      (innerHeight > innerWidth ? "" : `, ${dayMonth(dates[0])} till ${dayMonth(dates[6])}`);
+    $("week-prev").textContent = "← Veckan före";
+    $("week-next").textContent = "Veckan efter →";
+    $("week-next").hidden = false;
+    body.replaceChildren(...dates.map(ds => {
+      const d = el("button", "day");
+      d.dataset.date = ds;
+      const name = el("div", "day-name", DAYS[S.weekday(ds)]);
+      name.dataset.day = S.weekday(ds);
+      name.append(el("span", "", ds === S.today() ? "Idag" : dayMonth(ds).replace(/(\s\S{3})\S+/, "$1")));
+      if (ds === S.today()) d.classList.add("is-today");
+      const items = el("div", "day-items");
+      items.append(...S.activitiesOn(state.activities, ds).map(a => {
+        const n = el("div", isDone(ds, a.id) ? "item done" : "item");
+        n.append(el("b", "", (isDone(ds, a.id) ? "✓ " : "") + (a.time || "Hela dagen")), el("i", "", a.icon || ""), el("span", "title", a.title));
+        return n;
+      }));
+      d.append(name, items);
+      return d;
+    }));
+    // One text size for the whole week, as large as the fullest day allows.
+    const boxes = [...body.querySelectorAll(".day-items")];
+    if (!boxes.some(b => b.children.length)) return;
+    const upright = innerHeight > innerWidth;
+    fit(body, boxes, upright ? innerWidth / 26 : innerWidth / 60, upright ? [1, 2, 3, 4] : [1, 2], columns => boxes.forEach(b => {
+      b.style.setProperty("--columns", columns);
+      b.style.setProperty("--rows", Math.max(1, Math.ceil(b.children.length / columns)));
+    }));
+  }
+  $("open-week").addEventListener("click", () => openWeek(S.today()));
+  $("week-close").addEventListener("click", closeWeek);
+  $("week-prev").addEventListener("click", () => {
+    if (state.openDay) { state.openDay = ""; renderWeek(); } else openWeek(S.addDays(state.weekOf, -7));
+  });
+  $("week-next").addEventListener("click", () => openWeek(S.addDays(state.weekOf, 7)));
+  $("week-body").addEventListener("click", e => {
+    const d = e.target.closest(".day");
+    if (d) { state.openDay = d.dataset.date; renderWeek(); }
+  });
+
+  function renderAll() {
+    $("today").hidden = state.view !== "today";
+    $("week").hidden = state.view !== "week";
+    renderClock();
+    if (state.view === "week") renderWeek(); else renderToday();
+  }
+
+  // ---- Night: only the wall screen itself goes dark, never a remote browser ----
+  async function local(path, body) {
+    const r = await fetch(path, {
+      method: body ? "POST" : "GET", headers: { "X-Kiosk": "1", "Content-Type": "application/json" },
+      body: body && JSON.stringify(body), cache: "no-store"
+    });
+    if (!r.ok) throw new Error(path + " " + r.status);
+    return r.json();
+  }
+  function touched() {
+    state.lastTouch = Date.now();
+    if (state.asleep) setAsleep(false);
+  }
+  let wakeTouch = false;
+  // The first touch only wakes the screen; it must not press anything underneath.
+  $("dark").addEventListener("pointerdown", e => { e.preventDefault(); wakeTouch = true; state.lastTouch = Date.now(); });
+  $("dark").addEventListener("pointerup", () => { if (wakeTouch) { wakeTouch = false; touched(); } });
+  $("dark").addEventListener("pointercancel", () => { if (wakeTouch) { wakeTouch = false; touched(); } });
+  addEventListener("pointerdown", () => { state.lastTouch = Date.now(); }, true);
+
+  function setAsleep(asleep) {
+    state.asleep = asleep;
+    $("dark").hidden = !asleep;
+    if (asleep) { cancelHold(false); closeAsk(); if (state.view === "week") closeWeek(); } else renderAll();
+    sendScreen();
+  }
+  let sending = false;
+  async function sendScreen() {
+    if (!state.kiosk || sending) return;
+    sending = true;
+    try {
+      const r = await local("/api/screen", { on: !state.asleep });
+      // The local server also listens to the touch panel, in case the browser gets no touches while the panel is off.
+      if (r.touched && state.asleep) { sending = false; touched(); return; }
+    } catch (err) { console.error(err); }
+    sending = false;
+  }
+
+  // ---- Clockwork ----
+  let ticks = 0;
+  function tick() {
+    ticks++;
+    const now = new Date(), ds = S.today(now);
+    if (ds !== state.date) { state.date = ds; closeAsk(); watchToday(); if (state.view === "week") closeWeek(); }
+    const idle = Date.now() - state.lastTouch;
+    const night = state.kiosk && state.clockOk && S.isNight(S.timeOf(now), state.settings.night);
+    if (night && !state.asleep && idle > AWAKE_MS) setAsleep(true);
+    if (!night && state.asleep) setAsleep(false);
+    if (asked && idle > AWAKE_MS) closeAsk();
+    if (!state.asleep) {
+      if (state.view === "week" && idle > IDLE_MS) closeWeek();
+      renderClock();
+      if (state.view === "today") {
+        renderToday();
+      }
+    }
+    if (state.asleep ? ticks % 2 === 0 : ticks % 30 === 0) sendScreen();
+    if (state.kiosk && ticks % 20 === 0) checkLocal();
+    showNotice();
+  }
+
+  async function checkLocal() {
+    try {
+      const s = await local("/api/status");
+      state.kiosk = true;
+      state.clockOk = s.clockOk;
+      document.body.classList.add("kiosk");
+      if (state.version && s.version !== state.version && Date.now() - state.lastTouch > AWAKE_MS) location.reload();
+      state.version ??= s.version;
+    } catch (err) { console.error(err); }
+  }
+
+  let role = null, authProblem = "", offlineSince = 0;
+  function showNotice() {
+    offlineSince = state.connected ? 0 : offlineSince || Date.now();
+    const text = store.demo ? "Demoläge" : authProblem ||
+      (offlineSince && Date.now() - offlineSince > 60000 ? "Ingen internetanslutning" : "");
+    $("notice").textContent = text;
+    $("notice").hidden = !text;
+  }
+
+  // ---- Data ----
+  const gone = err => console.error("Lost access", err);
+  function watchDone(ds) {
+    return store.watch(`done/${ds}`, v => { state.done[ds] = v || {}; saveCache(); renderAll(); }, gone);
+  }
+  let stopToday = null;
+  function watchToday() {
+    if (!role) return;
+    stopToday?.();
+    stopToday = watchDone(state.date);
+  }
+  let started = false;
+  function startData() {
+    if (started) return;
+    started = true;
+    store.watch("activities", v => { state.activities = v || {}; state.loaded = true; saveCache(); renderAll(); }, gone);
+    store.watch("settings", v => { state.settings = v || {}; saveCache(); }, gone);
+    watchToday();
+    store.onConnected(up => {
+      state.connected = up;
+      if (!up) return;
+      sendPending();
+      if (state.kiosk) store.reportOnline().catch(gone);
+    });
+  }
+
+  async function autoLogin() {
+    try {
+      const c = await local("/api/credentials");
+      await store.signIn(c.email, c.password);
+      authProblem = "";
+    } catch (err) {
+      console.error(err);
+      authProblem = err.code === "auth/network-request-failed" ? "" : "Skärmen är inte inloggad";
+      setTimeout(autoLogin, 30000); // never show a login form on the wall
+    }
+  }
+  $("login").addEventListener("submit", async e => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    $("login-error").textContent = "";
+    try { await store.signIn(f.get("email"), f.get("password")); }
+    catch { $("login-error").textContent = "Det gick inte att logga in. Kontrollera e-post och lösenord."; }
+  });
+
+  async function main() {
+    loadCache();
+    state.date = S.today();
+    if (isKioskHost) await checkLocal();
+    $("admin-link").hidden = state.kiosk;
+    renderAll();
+    setInterval(tick, 1000);
+    addEventListener("resize", () => { renderAll(); renderToday(true); });
+    document.fonts?.ready.then(() => renderToday(true));
+    let stopRole = null;
+    store.onUser(user => {
+      stopRole?.();
+      $("login").hidden = !!user || state.kiosk;
+      if (!user) { if (state.kiosk) autoLogin(); return; }
+      stopRole = store.watchRole(user.uid, r => {
+        role = r;
+        authProblem = r ? "" : "Kontot saknar behörighet";
+        if (r) startData();
+      }, gone);
+    });
+  }
+  main();
+})();

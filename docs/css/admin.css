@@ -1,0 +1,72 @@
+body { font-size: 17px; padding-bottom: 4rem; }
+h1 { font-size: 1.45rem; } h2 { font-size: 1.2rem; }
+button, .button { min-height: 44px; padding: .45rem .9rem; background: var(--sheet); border: 1.5px solid var(--ink); border-radius: 6px; font-weight: 600; text-decoration: none; color: var(--ink); display: inline-flex; align-items: center; justify-content: center; }
+button:hover, .button:hover { background: var(--ground); }
+.primary { background: var(--ink); color: #fff; } .primary:hover { background: var(--soft); }
+.danger { color: var(--d7); border-color: var(--d7); }
+.plain { border: 0; background: none; text-decoration: underline; font-weight: 500; }
+input, select { width: 100%; min-height: 46px; padding: .5rem .7rem; border: 1.5px solid var(--soft); border-radius: 6px; background: #fff; }
+input[type=checkbox] { width: 24px; min-height: 24px; accent-color: var(--ink); }
+label { display: grid; gap: .3rem; font-weight: 600; }
+label.check { display: flex; align-items: center; gap: .6rem; }
+fieldset { border: 0; padding: 0; min-width: 0; } legend { font-weight: 600; padding: 0; margin-bottom: .3rem; }
+.error { color: var(--d7); font-weight: 600; } .error:empty { display: none; }
+.warn { background: var(--d5); padding: .5rem .7rem; border-radius: 6px; font-weight: 500; }
+.help { color: var(--soft); }
+.row { display: flex; align-items: center; justify-content: space-between; gap: .6rem; flex-wrap: wrap; } .grow { flex: 1; }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .9rem; align-items: end; }
+
+.gate { max-width: 21rem; margin: 14vh auto 0; padding: 0 1rem; display: grid; gap: 1rem; }
+#pin input { font-size: 2rem; text-align: center; letter-spacing: .4em; }
+
+.top { background: var(--sheet); border-bottom: 1.5px solid var(--ink); position: sticky; top: 0; z-index: 2; }
+.top-in, main { max-width: 62rem; margin: 0 auto; padding: .6rem 1rem; }
+.top-in { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
+#screen-status { flex: 1 1 14rem; font-weight: 500; }
+#screen-status::before { content: ""; display: inline-block; width: .7em; height: .7em; border-radius: 50%; background: var(--soft); margin-right: .5em; }
+#screen-status.on::before { background: var(--ok); } #screen-status.off::before { background: var(--d7); }
+#tabs { padding-block: 0; gap: 0; }
+#tabs button { border: 0; border-radius: 0; border-bottom: 4px solid transparent; background: none; }
+#tabs button[aria-current] { border-color: var(--ink); }
+.demo { background: var(--d5); text-align: center; padding: .5rem 1rem; font-weight: 500; }
+
+.week-nav { display: flex; align-items: center; gap: .6rem; margin: .5rem 0 1rem; flex-wrap: wrap; }
+.week-nav > div { min-width: 11rem; text-align: center; }
+#this-week { margin-left: auto; }
+.day { display: grid; grid-template-columns: 9.5rem 1fr; background: var(--sheet); border: 1px solid var(--line); margin-bottom: .5rem; border-radius: 6px; overflow: hidden; }
+.day.is-today { outline: 3px solid var(--ink); }
+.day h2 { background: var(--day); color: var(--on-day); padding: .7rem .8rem; border-right: 1.5px solid var(--ink); font-size: 1.1rem; }
+.day h2 span { display: block; font-weight: 500; font-size: 1rem; }
+.day-list { padding: .3rem .5rem .5rem; min-width: 0; }
+.act { width: 100%; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; display: grid; grid-template-columns: 5.2rem 1.8rem 1fr auto; gap: .5rem; align-items: center; justify-content: stretch; text-align: left; font-weight: 500; padding: .45rem .3rem; }
+.act b { font-variant-numeric: tabular-nums; }
+.act small { display: block; color: var(--soft); font-size: .92rem; }
+.act .ok { color: var(--ok); font-weight: 700; }
+.act.old { opacity: .6; }
+.day .nothing { color: var(--soft); padding: .6rem .3rem; }
+.add-day { margin-top: .4rem; border-color: var(--line); }
+#all { margin-top: .8rem; background: var(--sheet); border-radius: 6px; padding: .2rem .6rem; }
+#all .act:last-child { border-bottom: 0; }
+.card { background: var(--sheet); padding: 1.1rem; border-radius: 6px; display: grid; gap: .9rem; max-width: 34rem; margin: .6rem 0 1rem; justify-items: start; }
+.card > label, .card > .pair { width: 100%; } .card h2:not(:first-child) { margin-top: .6rem; }
+
+dialog { border: 2px solid var(--ink); border-radius: 8px; padding: 0; width: min(35rem, calc(100vw - 1rem)); max-height: calc(100dvh - 1rem); margin: auto; }
+dialog::backdrop { background: rgb(27 36 51 / .55); }
+#form { display: grid; gap: 1rem; padding: 1.1rem; }
+#weekly { display: grid; gap: 1rem; }
+.icons, .weekdays { display: flex; flex-wrap: wrap; gap: .35rem; }
+.icons label, .weekdays label { position: relative; }
+.icons input, .weekdays input { position: absolute; opacity: 0; width: 100%; min-height: 0; height: 100%; cursor: pointer; }
+.icons span, .weekdays span { display: grid; place-items: center; min-width: 46px; height: 46px; padding: 0 .5rem; border: 1.5px solid var(--line); border-radius: 6px; }
+.icons span { font-size: 1.5rem; } .icons label:first-child span { font-size: 1rem; }
+.icons input:checked + span { border: 3px solid var(--ink); background: var(--ground); }
+.weekdays input:checked + span { background: var(--day); color: var(--on-day); border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+:is(.icons, .weekdays) input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: 2px; }
+.occurrence { background: var(--ground); padding: .7rem; border-radius: 6px; display: flex; flex-wrap: wrap; gap: .5rem; }
+.occurrence p { flex-basis: 100%; font-weight: 600; }
+#toast { position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: .7rem 1.1rem; border-radius: 6px; z-index: 9; }
+@media (max-width: 560px) {
+  .day { grid-template-columns: 1fr; }
+  .day h2 { border-right: 0; border-bottom: 1.5px solid var(--ink); padding: .4rem .8rem; } .day h2 span { display: inline; margin-left: .4rem; }
+  .week-nav > div { order: -1; flex-basis: 100%; } .week-nav button { flex: 1; } #this-week { flex-basis: 100%; }
+}

@@ -1,0 +1,133 @@
+/* Everything is sized in rem, and rem follows the screen, so any panel size works. */
+html { font-size: clamp(11px, min(2.1vw, 3.5vh), 84px); }
+html, body { height: 100%; overflow: hidden; }
+body { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+body.kiosk, body.kiosk * { cursor: none !important; }
+
+/* Today */
+.today { height: 100%; display: grid; grid-template-columns: 19rem 1fr; }
+.leaf {
+  position: relative;
+  background: var(--day); color: var(--on-day); padding: 1.2rem 1rem; text-align: center;
+  display: flex; flex-direction: column; justify-content: center; border-right: .2rem solid var(--ink);
+}
+.day-line { display: flex; flex-direction: column; align-items: center; }
+.weekday { font-size: 4.3rem; font-weight: 750; line-height: 1; letter-spacing: -.02em; }
+.daypart { font-size: 2rem; font-weight: 500; margin-top: .4rem; }
+.clock { font-size: 6.4rem; font-weight: 750; line-height: 1; margin: 1.7rem 0 1.5rem; font-variant-numeric: tabular-nums; letter-spacing: -.03em; }
+.clock.waiting { font-size: 2.2rem; letter-spacing: 0; line-height: 1.2; }
+.date { font-size: 2rem; font-weight: 600; line-height: 1.15; }
+
+.plan { display: flex; flex-direction: column; min-width: 0; min-height: 0; position: relative; }
+/* No scrolling: display.js sets --fit (text size), --columns and --rows so that everything has room. */
+.list {
+  flex: 1; min-height: 0; overflow: hidden; padding: .6rem; touch-action: none; font-size: var(--fit, 2rem);
+  display: grid; grid-auto-flow: column; gap: min(.28em, .6rem);
+  grid-template-columns: repeat(var(--columns, 1), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--rows, 1), minmax(min-content, 6em));
+}
+.empty { place-self: center; font-size: 2.4rem; text-align: center; color: var(--soft); }
+
+.act {
+  position: relative; overflow: hidden; min-width: 0; width: 100%; text-align: left; line-height: 1.08;
+  display: grid; grid-template-columns: 2.95em 1.35em minmax(0, 1fr) auto; align-items: center; column-gap: .3em;
+  padding: .24em .4em; background: var(--sheet); border: 0; box-shadow: inset 0 0 0 .13rem var(--line); border-radius: .5rem;
+}
+.act > * { position: relative; }
+.act .time { font-size: 1.08em; font-weight: 700; font-variant-numeric: tabular-nums; }
+.act .time.allday { font-size: .62em; line-height: 1; }
+.act .icon { font-size: 1.1em; line-height: 1; text-align: center; }
+.title { overflow-wrap: normal; hyphens: manual; }
+.split-words .title { overflow-wrap: anywhere; hyphens: auto; }
+.act .title { font-weight: 650; }
+.act .note { font-size: .62em; color: var(--soft); margin-top: .1em; line-height: 1.12; }
+/* Always reserved, so the layout stays put when something is marked as done. */
+.act .mark { width: 2.25em; display: grid; justify-items: end; }
+.act .tag { font-size: .52em; font-weight: 700; background: var(--ink); color: #fff; border-radius: .25em; padding: .15em .4em; }
+.act.next { box-shadow: inset 0 0 0 min(.3rem, .16em) var(--ink); }
+.act.done { background: var(--ok-wash); box-shadow: inset 0 0 0 .13rem var(--ok); }
+.act.done .time, .act.done .title { color: var(--soft); }
+.act.done .icon { opacity: .6; }
+.act .check { width: 1.2em; height: 1.2em; border-radius: 50%; background: var(--ok); display: grid; place-items: center; }
+.act .check svg { width: .8em; fill: none; stroke: #fff; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+/* Hold progress: green fills the row from the left. */
+.act .fill { position: absolute; inset: 0; background: #8fd6a4; transform: scaleX(0); transform-origin: left; }
+.act.holding .fill { transform: scaleX(1); transition: transform var(--hold, 1.5s) linear; }
+
+.bar { display: flex; gap: .7rem; align-items: center; justify-content: space-between; padding: .55rem .7rem; background: var(--sheet); border-top: .13rem solid var(--line); }
+.hint { font-size: 1.2rem; line-height: 1.15; }
+.hint.loud { font-weight: 750; font-size: 1.35rem; }
+.big { font-size: 1.35rem; font-weight: 700; min-height: 3.3rem; padding: .4rem 1rem; background: var(--sheet); border: .17rem solid var(--ink); border-radius: .5rem; white-space: nowrap; }
+.big:active { background: var(--ground); }
+.strong { background: var(--ink); color: #fff; }
+.strong:active { background: var(--soft); }
+
+/* Week */
+.week { height: 100%; display: flex; flex-direction: column; }
+.week-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: .6rem .9rem; background: var(--sheet); }
+.week-head h1 { font-size: 2rem; line-height: 1.1; }
+.week-head p { font-size: 1.4rem; font-weight: 500; }
+.week-body { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .3rem; padding: .3rem; }
+.week .big { flex: 1; }
+.day { display: flex; flex-direction: column; min-height: 0; min-width: 0; padding: 0; text-align: left; background: var(--sheet); border: .13rem solid var(--line); border-radius: .4rem; overflow: hidden; }
+.day.is-today { border: .3rem solid var(--ink); }
+.day-name { flex: none; background: var(--day); color: var(--on-day); padding: .3rem .4rem; font-size: 1.15rem; font-weight: 750; border-bottom: .13rem solid var(--ink); }
+.day-name span { display: block; font-size: 1.05rem; font-weight: 500; }
+.day-items {
+  flex: 1; min-height: 0; min-width: 0; overflow: hidden; padding: .3rem .4rem; font-size: var(--fit, 1rem);
+  display: grid; grid-auto-flow: column; align-content: start; column-gap: .6em;
+  grid-template-columns: repeat(var(--columns, 1), minmax(0, 1fr)); grid-template-rows: repeat(var(--rows, 1), auto);
+}
+.item { min-width: 0; line-height: 1.1; padding: .22em 0; border-bottom: .08rem solid var(--line); display: grid; grid-template-columns: 1fr auto; column-gap: .3em; }
+.item b { white-space: nowrap; font-weight: 750; }
+.item i { font-style: normal; }
+.item .title { grid-column: 1 / -1; }
+.item.done { color: var(--ok); }
+
+/* One day, opened from the week */
+.week-body.single { display: flex; flex-direction: column; padding: 0; gap: 0; }
+.week-body.single .stripe { flex: none; height: .9rem; background: var(--day); border-block: .13rem solid var(--ink); }
+
+/* Question before an activity is marked as done */
+.ask { position: fixed; inset: 0; z-index: 5; background: var(--sheet); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 1.2rem; }
+.ask-icon { font-size: 4.5rem; line-height: 1.1; }
+.ask-title { font-size: 3.2rem; font-weight: 750; line-height: 1.05; overflow-wrap: anywhere; }
+.ask h1 { font-size: 2.3rem; font-weight: 500; margin: .8rem 0 1.6rem; }
+.ask-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.6rem; width: 100%; }
+.ask-buttons button { font-size: 2rem; font-weight: 750; min-height: 6.5rem; width: 19rem; max-width: 100%; border-radius: .6rem; border: .25rem solid var(--ink); background: var(--sheet); }
+.ask-buttons #ask-yes { background: var(--ok); border-color: var(--ok); color: #fff; }
+
+.hint { flex: 1; }
+.admin-link { display: grid; place-items: center; text-decoration: none; color: inherit; }
+@media (max-width: 700px) { .admin-link:not([hidden]) { flex: 1; } .bar:has(.admin-link:not([hidden])) .hint:not(.loud) { display: none; } }
+.login { position: fixed; inset: 0; background: var(--ground); display: grid; align-content: center; justify-content: center; gap: 1rem; grid-template-columns: min(22rem, 90vw); font-size: max(16px, 1.1rem); }
+.login label { display: grid; gap: .3rem; font-weight: 600; }
+.login input { padding: .7rem; border: 2px solid var(--ink); border-radius: .4rem; background: #fff; user-select: text; -webkit-user-select: text; }
+.login [role=alert] { color: var(--d7); font-weight: 600; }
+.notice { position: absolute; left: .5rem; bottom: .5rem; font-size: max(12px, .85rem); background: var(--sheet); color: var(--ink); padding: .15rem .5rem; border-radius: .3rem; }
+.dark { position: fixed; inset: 0; background: #000; z-index: 10; }
+
+@media (orientation: portrait) {
+  html { font-size: clamp(11px, min(3.6vw, 2.1vh), 84px); }
+  .today { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .leaf { border-right: 0; border-bottom: .2rem solid var(--ink); padding: 1.1rem .8rem 1rem; }
+  .day-line { flex-direction: row; align-items: baseline; justify-content: center; gap: .7rem; white-space: nowrap; }
+  .weekday { font-size: 4.1rem; }
+  .daypart { font-size: 2.1rem; margin: 0; }
+  .clock { font-size: 9rem; margin: .5rem 0 .4rem; }
+  .date { font-size: 2.3rem; }
+  /* Days with many activities: the clock gives some of its space to the list. */
+  .notice { top: .15rem; bottom: auto; font-size: max(9px, .7rem); padding: 0 .4rem; }
+  .compact .leaf { padding-block: 1.1rem .5rem; }
+  .compact .clock { font-size: 6.6rem; margin: .15rem 0; }
+  .compact .date { font-size: 2rem; }
+  .hint { font-size: 1.3rem; }
+  .week-head p { font-size: 1.6rem; }
+  .week-body:not(.single) { grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(7, minmax(0, 1fr)); }
+  .day { flex-direction: row; }
+  .day-name { width: 6.4rem; font-size: 1.35rem; border-bottom: 0; border-right: .13rem solid var(--ink); }
+  .day-items { column-gap: .9em; }
+  .item { border: 0; display: grid; grid-template-columns: auto 1.3em minmax(0, 1fr); align-items: baseline; padding: .12em 0; }
+  .item .title { grid-column: auto; }
+  .week .big { white-space: normal; line-height: 1.1; padding-inline: .5rem; }
+}

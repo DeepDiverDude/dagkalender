@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<title>Dagkalender</title>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/display.css">
+</head>
+<body>
+<main id="today" class="today">
+  <section id="leaf" class="leaf">
+    <div class="day-line">
+      <p id="weekday" class="weekday"></p>
+      <p id="daypart" class="daypart"></p>
+    </div>
+    <p id="clock" class="clock"></p>
+    <p id="date" class="date"></p>
+    <p id="notice" class="notice" hidden></p>
+  </section>
+  <section class="plan">
+    <div id="list" class="list"></div>
+    <footer class="bar">
+      <p id="hint" class="hint"></p>
+      <a id="admin-link" class="big admin-link" href="index.html" hidden>Administrera</a>
+      <button id="open-week" class="big">Visa veckan</button>
+    </footer>
+  </section>
+</main>
+
+<main id="week" class="week" hidden>
+  <header class="week-head">
+    <h1 id="week-title"></h1>
+    <p id="week-range"></p>
+  </header>
+  <div id="week-body" class="week-body"></div>
+  <footer class="bar">
+    <button id="week-prev" class="big"></button>
+    <button id="week-close" class="big strong">Tillbaka till idag</button>
+    <button id="week-next" class="big"></button>
+  </footer>
+</main>
+
+<form id="login" class="login" hidden>
+  <h1>Logga in</h1>
+  <label>E-post <input name="email" type="email" autocomplete="username" required></label>
+  <label>Lösenord <input name="password" type="password" autocomplete="current-password" required></label>
+  <p id="login-error" role="alert"></p>
+  <button class="big strong">Logga in</button>
+</form>
+
+<div id="ask" class="ask" role="dialog" aria-modal="true" aria-labelledby="ask-question" hidden>
+  <p id="ask-icon" class="ask-icon"></p>
+  <p id="ask-title" class="ask-title"></p>
+  <h1 id="ask-question">Har du gjort det här?</h1>
+  <div class="ask-buttons">
+    <button id="ask-no">Nej, inte än</button>
+    <button id="ask-yes">Ja, det är klart</button>
+  </div>
+</div>
+
+<div id="dark" class="dark" hidden></div>
+
+<script src="firebase-config.js"></script>
+<script src="vendor/firebase.js"></script>
+<script src="js/schedule.js"></script>
+<script src="js/store.js"></script>
+<script src="js/display.js"></script>
+</body>
+</html>
