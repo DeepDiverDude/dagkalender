@@ -4,7 +4,7 @@
   const $ = id => document.getElementById(id);
   const DEFAULT_PIN = "1234";
   const LOCK_AFTER_MS = 5 * 60000;
-  const ICONS = ["", "💊", "🥣", "🍽️", "🍲", "☕", "🚿", "🪥", "👕", "🚶", "🏠", "👩‍⚕️", "🏥", "🦷", "💇", "📞", "👪", "🎂", "🎵", "📺", "📖", "🛒", "🧺", "🗑️", "🐕", "🌷", "🚗", "🚌", "⛪", "🎣", "😴"];
+  const ICONS = ["", "💊", "🥣", "🍽️", "🍲", "☕", "🚿", "🪥", "👕", "🚶", "🏠", "👩‍⚕️", "🏥", "🦷", "💇", "📞", "👪", "🎂", "🎵", "📺", "📖", "🛒", "🧹", "🧽", "🧺", "🛏️", "🏋️", "🤸", "🚴", "🏊", "🗑️", "🐕", "🌷", "🚗", "🚌", "⛪", "🎣", "😴"];
 
   const store = createStore();
   const state = { activities: {}, settings: {}, done: {}, status: null, weekOf: S.weekStart(S.today()), tab: "week", unlocked: false, pin: undefined, connected: false };
@@ -95,7 +95,9 @@
     b.type = "button";
     const text = el("span", "", a.title);
     if (sub) text.append(el("small", "", sub));
-    b.append(el("b", "", a.time || t("allDay").split(",")[0]), el("span", "", a.icon || ""), text);
+    const time = el("b", "", a.time || t("allDay").split(",")[0]);
+    if (a.time && a.endTime) time.append(el("small", "", t("until", a.endTime)));
+    b.append(time, el("span", "", a.icon || ""), text);
     if (right) b.append(el("span", "ok", right));
     return b;
   }
@@ -160,6 +162,7 @@
     f.note.value = a?.note || "";
     f.allDay.checked = !!a && !a.time;
     f.time.value = a?.time || "";
+    f.endTime.value = a?.endTime || "";
     f.repeat.value = a?.repeat || "once";
     f.date.value = start;
     f.end.value = a?.end || "";
@@ -195,12 +198,14 @@
     const repeat = f.repeat.value;
     if (!f.title.value.trim()) return;
     if (!f.allDay.checked && !f.time.value) return fail("pickTime");
+    if (!f.allDay.checked && f.endTime.value && f.endTime.value <= f.time.value) return fail("endTimeBefore");
     if (repeat === "weekly" && !days) return fail("pickDay");
     if (repeat !== "once" && f.end.value && f.end.value < f.date.value) return fail("endBefore");
     const a = {
       title: f.title.value.trim(), icon: form.querySelector("[name=icon]:checked")?.value || "", note: f.note.value.trim(),
       time: f.allDay.checked ? "" : f.time.value, repeat, date: f.date.value
     };
+    if (a.time && f.endTime.value) a.endTime = f.endTime.value;
     if (repeat === "weekly") { a.days = days; a.interval = +f.interval.value; }
     if (repeat !== "once" && f.end.value) a.end = f.end.value;
     const old = editing.id && state.activities[editing.id];

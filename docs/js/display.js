@@ -9,7 +9,7 @@
   const HINT_KEEP = "Håll kvar fingret lite längre";
   const AWAKE_MS = 60000;   // how long the screen stays on after a touch at night
   const IDLE_MS = 90000;    // the week view returns to today after this long without a touch
-  const NEXT_GRACE_MIN = 60; // an activity counts as current for this long after its start time
+  const NEXT_GRACE_MIN = 60; // without an end time, an activity counts as current for this long after its start
 
   const store = createStore();
   const isKioskHost = ["localhost", "127.0.0.1"].includes(location.hostname);
@@ -89,14 +89,17 @@
 
   function findNext(items, ds) {
     const now = minutes(S.timeOf());
-    return items.find(a => a.time && !isDone(ds, a.id) && minutes(a.time) >= now - NEXT_GRACE_MIN);
+    const isOver = a => (a.endTime ? minutes(a.endTime) <= now : minutes(a.time) < now - NEXT_GRACE_MIN);
+    return items.find(a => a.time && !isDone(ds, a.id) && !isOver(a));
   }
 
   function row(a, ds, interactive) {
     const n = el(interactive ? "button" : "div", "act");
     n.dataset.id = a.id;
     if (interactive) n.append(el("span", "fill"));
-    n.append(el("span", a.time ? "time" : "time allday", a.time || "Hela dagen"));
+    const time = el("span", a.time ? "time" : "time allday", a.time || "Hela dagen");
+    if (a.time && a.endTime) time.append(el("span", "until", "till " + a.endTime));
+    n.append(time);
     n.append(el("span", "icon", a.icon || ""));
     const text = el("span");
     text.append(el("div", "title", a.title));
@@ -159,7 +162,7 @@
     host.style.setProperty("--fit", best.size + "px");
     return best;
   }
-  const contentKey = items => JSON.stringify(items.map(a => [a.title, a.note, a.icon, a.time]));
+  const contentKey = items => JSON.stringify(items.map(a => [a.title, a.note, a.icon, a.time, a.endTime]));
   function fitList(list, items, where) {
     const count = items.length;
     if (!count || !list.clientHeight) return null;
@@ -329,7 +332,7 @@
       const items = el("div", "day-items");
       items.append(...planned.map(a => {
         const n = el("div", isDone(ds, a.id) ? "item done" : "item");
-        n.append(el("b", "", a.time || "Hela dagen"), el("i", "", isDone(ds, a.id) ? "✓" : a.icon || ""), el("span", "title", a.title));
+        n.append(el("b", "", a.time ? a.time + (a.endTime ? "–" + a.endTime : "") : "Hela dagen"), el("i", "", isDone(ds, a.id) ? "✓" : a.icon || ""), el("span", "title", a.title));
         return n;
       }));
       d.append(name, items);

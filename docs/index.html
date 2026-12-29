@@ -96,7 +96,10 @@
     <fieldset><legend data-t="icon"></legend><div id="icons" class="icons"></div></fieldset>
     <label><span data-t="note"></span><input name="note" maxlength="200" autocomplete="off"></label>
     <label class="check"><input type="checkbox" name="allDay"><span data-t="allDay"></span></label>
-    <label id="time-field"><span data-t="time"></span><input type="time" name="time"></label>
+    <div id="time-field" class="pair">
+      <label><span data-t="time"></span><input type="time" name="time"></label>
+      <label><span data-t="endTime"></span><input type="time" name="endTime"></label>
+    </div>
     <p id="night-warning" class="warn" data-t="nightWarning" hidden></p>
     <label><span data-t="repeat"></span>
       <select name="repeat">

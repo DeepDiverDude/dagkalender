@@ -37,6 +37,7 @@ body.kiosk, body.kiosk * { cursor: none !important; }
 .act > * { position: relative; }
 .act .time { font-size: 1.08em; font-weight: 700; font-variant-numeric: tabular-nums; }
 .act .time.allday { font-size: .62em; line-height: 1; }
+.act .until { display: block; font-size: .58em; font-weight: 600; margin-top: .1em; }
 .act .icon { font-size: 1.1em; line-height: 1; text-align: center; }
 .title { overflow-wrap: normal; hyphens: manual; }
 .split-words .title { overflow-wrap: anywhere; hyphens: auto; }
