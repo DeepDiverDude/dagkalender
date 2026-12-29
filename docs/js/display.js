@@ -219,6 +219,8 @@
 
   // ---- Press and hold to mark as done ----
   let hintTimer;
+  // The instruction is for the person at the wall screen, not for family looking in from a phone.
+  function showHint() { $("hint").hidden = !(state.kiosk || role === "display"); }
   function cancelHold(tooShort) {
     if (!holding) return;
     clearTimeout(holding.timer);
@@ -514,6 +516,7 @@
     state.date = S.today();
     if (isKioskHost) await checkLocal();
     $("admin-link").hidden = state.kiosk;
+    showHint();
     renderAll();
     setInterval(tick, 1000);
     addEventListener("resize", () => { renderAll(); renderToday(true); });
@@ -526,6 +529,8 @@
       stopRole = store.watchRole(user.uid, r => {
         role = r;
         authProblem = r ? "" : "Kontot saknar behörighet";
+        showHint();
+        renderToday(true);
         if (r) startData();
       }, gone);
     });
