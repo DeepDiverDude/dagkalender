@@ -11,12 +11,12 @@ body.kiosk, body.kiosk * { cursor: none !important; }
   background: var(--day, var(--sheet)); color: var(--on-day, var(--ink)); padding: 1.2rem 1rem; text-align: center;
   display: flex; flex-direction: column; justify-content: center; border-right: .2rem solid var(--ink);
 }
-.day-line { display: flex; flex-direction: column; align-items: center; }
+/* Order of importance: clock, weekday, then part of day and date. Digits have no descenders, so the clock needs little line height. */
 .weekday { font-size: 4.3rem; font-weight: 750; line-height: 1; letter-spacing: -.02em; }
-.daypart { font-size: 2rem; font-weight: 500; margin-top: .4rem; }
-.clock { font-size: 6.4rem; font-weight: 750; line-height: 1; margin: 1.7rem 0 1.5rem; font-variant-numeric: tabular-nums; letter-spacing: -.03em; }
+.daypart, .date { font-size: 1.8rem; font-weight: 400; line-height: 1.15; }
+.clock { font-size: 6rem; font-weight: 800; line-height: .8; margin: 1.5rem 0 1.4rem; font-variant-numeric: tabular-nums; letter-spacing: -.03em; }
 .clock.waiting { font-size: 2.2rem; letter-spacing: 0; line-height: 1.2; }
-.date { font-size: 2rem; font-weight: 600; line-height: 1.15; }
+.date { margin-top: .3rem; }
 
 .plan { display: flex; flex-direction: column; min-width: 0; min-height: 0; position: relative; }
 /* No scrolling: display.js sets --fit (text size), --columns and --rows so that everything has room. */
@@ -119,18 +119,17 @@ body.kiosk, body.kiosk * { cursor: none !important; }
 @media (orientation: portrait) {
   html { font-size: clamp(11px, min(3.6vw, 2.1vh), 84px); }
   .today { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
-  .leaf { border-right: 0; border-bottom: .2rem solid var(--ink); padding: 1.1rem .8rem 1rem; }
-  .day-line { flex-direction: row; align-items: baseline; justify-content: center; gap: .7rem; white-space: nowrap; }
-  .weekday { font-size: 4.1rem; }
-  .daypart { font-size: 2.1rem; margin: 0; }
-  .clock { font-size: 9rem; margin: .5rem 0 .4rem; }
-  .date { font-size: 2.3rem; }
+  .leaf { border-right: 0; border-bottom: .2rem solid var(--ink); padding: .95rem .8rem .8rem; }
+  .weekday { font-size: 4.1rem; line-height: .95; }
+  .daypart, .date { font-size: 2.05rem; line-height: 1.1; }
+  .clock { font-size: 9rem; margin: .5rem 0 .6rem; }
+  .date { margin-top: .1rem; }
   /* Days with many activities: the clock gives some of its space to the list. */
   .screen-dot:not([hidden]) + .notice { left: 2.2rem; }
   .notice { top: .15rem; bottom: auto; font-size: max(9px, .7rem); padding: 0 .4rem; }
-  .compact .leaf { padding-block: 1.1rem .5rem; }
-  .compact .clock { font-size: 6.6rem; margin: .15rem 0; }
-  .compact .date { font-size: 2rem; }
+  .compact .leaf { padding-block: .6rem .4rem; }
+  .compact .clock { font-size: 6.6rem; margin: .32rem 0 .45rem; }
+  .compact :is(.daypart, .date) { font-size: 1.75rem; line-height: 1.05; }
   .hint { font-size: 1.3rem; }
   .week-head p { font-size: 1.6rem; }
   .week-body:not(.single) { grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(7, minmax(0, 1fr)); }
