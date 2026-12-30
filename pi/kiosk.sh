@@ -12,6 +12,11 @@ while true; do python3 server.py 9>&-; sleep 2; done &
 # The desktop panel can show pop-up messages on top of the calendar, and uses memory.
 (sleep 8; pkill -u "$USER" -f 'lwrespawn.*wf-panel-pi'; pkill -u "$USER" -x wf-panel-pi) 9>&- &
 
+# Hides the mouse pointer (the key is set up by configure_screen.py). Repeated, because a Pi 3 starts slowly.
+if command -v wtype >/dev/null; then
+  (for pause in 10 10 15 25 30; do sleep "$pause"; wtype -M logo -k F12 -m logo; done) 9>&- &
+fi
+
 # Reminder sounds come from the speakers in the screen (HDMI) at full level; the volume is set in admin.
 use_screen_speakers() {
   local sink

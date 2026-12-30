@@ -14,7 +14,7 @@ echo "== Installing packages"
 sudo apt-get update
 browser=chromium
 apt-cache show chromium >/dev/null 2>&1 || browser=chromium-browser
-sudo apt-get install -y "$browser" wlopm wlr-randr fonts-noto-color-emoji python3 curl git cron
+sudo apt-get install -y "$browser" wlopm wlr-randr wtype fonts-noto-color-emoji python3 curl git cron
 
 echo "== Login for the wall screen (the display account in Firebase)"
 mkdir -p "$conf"

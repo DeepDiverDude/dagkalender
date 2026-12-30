@@ -14,9 +14,9 @@ body.kiosk, body.kiosk * { cursor: none !important; }
 /* Order of importance: clock, weekday, then part of day and date. Digits have no descenders, so the clock needs little line height. */
 .weekday { font-size: 4.3rem; font-weight: 750; line-height: 1; letter-spacing: -.02em; }
 .daypart, .date { font-size: 1.8rem; font-weight: 400; line-height: 1.15; }
-.clock { font-size: 6rem; font-weight: 800; line-height: .8; margin: 1.5rem 0 1.4rem; font-variant-numeric: tabular-nums; letter-spacing: -.03em; }
+.clock { font-size: 6rem; font-weight: 800; line-height: .8; margin: 1.3rem 0 1.2rem; font-variant-numeric: tabular-nums; letter-spacing: -.03em; }
 .clock.waiting { font-size: 2.2rem; letter-spacing: 0; line-height: 1.2; }
-.date { margin-top: .3rem; }
+.daypart { margin-top: .3rem; }
 
 .plan { display: flex; flex-direction: column; min-width: 0; min-height: 0; position: relative; }
 /* No scrolling: display.js sets --fit (text size), --columns and --rows so that everything has room. */
@@ -122,13 +122,13 @@ body.kiosk, body.kiosk * { cursor: none !important; }
   .leaf { border-right: 0; border-bottom: .2rem solid var(--ink); padding: .95rem .8rem .8rem; }
   .weekday { font-size: 4.1rem; line-height: .95; }
   .daypart, .date { font-size: 2.05rem; line-height: 1.1; }
-  .clock { font-size: 9rem; margin: .5rem 0 .6rem; }
-  .date { margin-top: .1rem; }
+  .clock { font-size: 9rem; margin: .55rem 0 .55rem; }
+  .daypart { margin-top: .1rem; }
   /* Days with many activities: the clock gives some of its space to the list. */
   .screen-dot:not([hidden]) + .notice { left: 2.2rem; }
   .notice { top: .15rem; bottom: auto; font-size: max(9px, .7rem); padding: 0 .4rem; }
   .compact .leaf { padding-block: .6rem .4rem; }
-  .compact .clock { font-size: 6.6rem; margin: .32rem 0 .45rem; }
+  .compact .clock { font-size: 6.6rem; margin: .4rem 0 .37rem; }
   .compact :is(.daypart, .date) { font-size: 1.75rem; line-height: 1.05; }
   .hint { font-size: 1.3rem; }
   .week-head p { font-size: 1.6rem; }
