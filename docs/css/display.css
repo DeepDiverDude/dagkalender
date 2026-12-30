@@ -109,6 +109,10 @@ body.kiosk, body.kiosk * { cursor: none !important; }
 .login label { display: grid; gap: .3rem; font-weight: 600; }
 .login input { padding: .7rem; border: 2px solid var(--ink); border-radius: .4rem; background: #fff; user-select: text; -webkit-user-select: text; }
 .login [role=alert] { color: var(--error); font-weight: 600; }
+/* Shown to admins only: is the wall screen online? The white and dark rings keep it visible on every weekday colour. */
+.screen-dot { position: absolute; left: .4rem; top: .35rem; width: max(17px, .8rem); height: max(17px, .8rem); border-radius: 50%; background: #8a93a3; border: 2px solid #fff; box-shadow: 0 0 0 1.5px var(--ink); }
+.screen-dot.on { background: #1fa34a; }
+.screen-dot.off { background: #e0202d; }
 .notice { position: absolute; left: .5rem; bottom: .5rem; font-size: max(12px, .85rem); background: var(--sheet); color: var(--ink); padding: .15rem .5rem; border-radius: .3rem; }
 .dark { position: fixed; inset: 0; background: #000; z-index: 10; }
 
@@ -122,6 +126,7 @@ body.kiosk, body.kiosk * { cursor: none !important; }
   .clock { font-size: 9rem; margin: .5rem 0 .4rem; }
   .date { font-size: 2.3rem; }
   /* Days with many activities: the clock gives some of its space to the list. */
+  .screen-dot:not([hidden]) + .notice { left: 2.2rem; }
   .notice { top: .15rem; bottom: auto; font-size: max(9px, .7rem); padding: 0 .4rem; }
   .compact .leaf { padding-block: 1.1rem .5rem; }
   .compact .clock { font-size: 6.6rem; margin: .15rem 0; }

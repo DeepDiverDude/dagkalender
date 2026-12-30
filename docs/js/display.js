@@ -482,6 +482,16 @@
     } catch (err) { console.error(err); }
   }
 
+  // Green or red dot for admins looking in from a phone or computer. Grey: this device is offline and cannot know.
+  let screenStatus = null;
+  function showScreenDot() {
+    const dot = $("screen-dot"), known = state.connected && screenStatus;
+    dot.hidden = state.kiosk || role !== "admin";
+    dot.className = "screen-dot" + (known ? (screenStatus.online ? " on" : " off") : "");
+    dot.title = known ? (screenStatus.online ? "Skärmen är ansluten" : "Skärmen är frånkopplad") : "Skärmens anslutning är okänd";
+    dot.setAttribute("aria-label", dot.title);
+  }
+
   let role = null, authProblem = "", offlineSince = 0;
   function showNotice() {
     offlineSince = state.connected ? 0 : offlineSince || Date.now();
@@ -509,8 +519,10 @@
     store.watch("activities", v => { state.activities = v || {}; state.loaded = true; renderSoon(); }, gone);
     store.watch("settings", v => { state.settings = v || {}; saveCache(); applyColors(); checkTestSound(); }, gone);
     watchToday();
+    if (role === "admin" && !state.kiosk) store.watch("status", v => { screenStatus = v; showScreenDot(); }, gone);
     store.onConnected(up => {
       state.connected = up;
+      showScreenDot();
       if (!up) return;
       sendPending();
       if (state.kiosk) store.reportOnline().catch(gone);
@@ -564,6 +576,7 @@
         role = r;
         authProblem = r ? "" : "Kontot saknar behörighet";
         showHint();
+        showScreenDot();
         renderToday(true);
         if (r) startData();
       }, gone);
