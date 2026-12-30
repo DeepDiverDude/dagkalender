@@ -38,8 +38,8 @@ En väggskärm som visar veckodag, klocka, datum och dagens aktiviteter. Aktivit
 2. Settings > **Pages** > Deploy from a branch > `main` och mappen `/docs`.
 3. Admin finns nu på `https://<användare>.github.io/dagkalender/`, kalendern på `.../dagkalender/display.html`.
 
-Första gången på en ny enhet loggar du in med e-post och lösenord. Därefter är enheten inloggad tills du loggar ut under Settings.
-Knappen "Svenska" byter språk i admin.
+Första gången på en ny enhet loggar du in med e-post och lösenord. Därefter är enheten inloggad tills du loggar ut under Inställningar.
+Tryck på **Hjälp** i admin för en genomgång av alla funktioner.
 
 ## 3. Raspberry Pi 3B
 
@@ -63,6 +63,7 @@ Pi:n hämtar ändringar från GitHub varje natt kl. 03:30. Aktiviteter uppdatera
 - **Klarmarkera:** håll fingret på aktiviteten. Frågan "Har du gjort det här?" måste besvaras med Ja. Ångra görs i admin.
 - **Ljudsignal (valfritt per aktivitet):** plingar när aktiviteten börjar och sedan var 30:e minut tills den är klarmarkerad.
   Väntar flera plingar bara den äldsta. När den är klar tar nästa över efter en minut. Tyst under nattläget.
+  Medan en aktivitet med sluttid pågår är allt tyst, och påminnelserna börjar igen 30 minuter efter sluttiden.
 - **Nattläge:** skärmen släcks. Ett tryck visar den vanliga vyn, och efter en minut utan beröring släcks den igen.
 - **Allt ryms alltid:** skärmen har inga scrollister. Texten görs så stor som dagens aktiviteter tillåter, och vid många
   aktiviteter delas listan i två spalter. Håll helst dagarna under 12 aktiviteter så att texten förblir stor.

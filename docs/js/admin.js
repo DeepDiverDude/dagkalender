@@ -2,15 +2,14 @@
   "use strict";
   const S = Schedule;
   const $ = id => document.getElementById(id);
+  const LOCALE = "sv-SE";
   const ICONS = ["", "💊", "🥣", "🍽️", "🍲", "☕", "🚿", "🪥", "👕", "🚶", "🏠", "👩‍⚕️", "🏥", "🦷", "💇", "📞", "👪", "🎂", "🎵", "📺", "📖", "🛒", "🧹", "🧽", "🧺", "🛏️", "🏋️", "🤸", "🚴", "🏊", "🗑️", "🐕", "🌷", "🚗", "🚌", "⛪", "🎣", "😴"];
 
   const store = createStore();
   const state = { activities: {}, settings: {}, done: {}, status: null, weekOf: S.weekStart(S.today()), tab: "week", ready: false, connected: false };
 
-  let lang = "en";
-  try { lang = localStorage.getItem("admin-lang") || "en"; } catch {}
-  const t = (key, ...args) => ADMIN_TEXTS[lang][key].replace(/\{(\d)\}/g, (_, i) => args[i]);
-  const formatDate = (ds, options) => new Date(ds + "T12:00:00Z").toLocaleDateString(t("locale"), { timeZone: "UTC", ...options });
+  const t = (key, ...args) => ADMIN_TEXTS[key].replace(/\{(\d)\}/g, (_, i) => args[i]);
+  const formatDate = (ds, options) => new Date(ds + "T12:00:00Z").toLocaleDateString(LOCALE, { timeZone: "UTC", ...options });
   const cap = s => s[0].toUpperCase() + s.slice(1);
   const dayName = (ds, weekday = "long") => cap(formatDate(ds, { weekday }));
   const shortDate = ds => formatDate(ds, { day: "numeric", month: "long" });
@@ -42,11 +41,8 @@
 
   // ---- Rendering ----
   function applyTexts() {
-    document.documentElement.lang = lang;
     document.title = t("pageTitle");
     document.querySelectorAll("[data-t]").forEach(n => { n.textContent = t(n.dataset.t); });
-    document.querySelectorAll("[data-label]").forEach(n => n.setAttribute("aria-label", t(n.dataset.label)));
-    $("lang").textContent = t("other");
     $("icons").replaceChildren(...ICONS.map(i => choice("radio", "icon", i, i || t("noIcon"))));
     const monday = S.weekStart(S.today());
     const picked = [...document.querySelectorAll("#day-colors input")].map(i => i.value);
@@ -73,14 +69,14 @@
     $("demo").hidden = !store.demo;
     $("app").hidden = !state.ready;
     if (!state.ready) return;
-    document.querySelectorAll("#tabs button").forEach(b => {
+    document.querySelectorAll("[data-tab]").forEach(b => {
       if (b.dataset.tab === state.tab) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
       $("tab-" + b.dataset.tab).hidden = b.dataset.tab !== state.tab;
     });
     const st = state.status, status = $("screen-status");
     status.className = !st ? "" : st.online ? "on" : "off";
     status.textContent = !st ? t("screenNever") : st.online ? t("screenOn")
-      : t("screenOff", new Date(st.seen).toLocaleString(t("locale"), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }));
+      : t("screenOff", new Date(st.seen).toLocaleString(LOCALE, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }));
     renderWeek();
     renderAll();
   }
@@ -278,19 +274,13 @@
   $("next").addEventListener("click", () => goToWeek(S.addDays(state.weekOf, 7)));
   $("this-week").addEventListener("click", () => goToWeek(S.today()));
   $("add").addEventListener("click", () => openEditor(null));
-  $("tabs").addEventListener("click", e => {
-    const tab = e.target.dataset.tab;
-    if (!tab) return;
+  document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => {
+    const tab = b.dataset.tab;
     state.tab = tab;
     if (tab === "settings") fillSettings();
     render();
-  });
-  $("lang").addEventListener("click", () => {
-    lang = lang === "en" ? "sv" : "en";
-    try { localStorage.setItem("admin-lang", lang); } catch {}
-    applyTexts();
-  });
-
+    scrollTo(0, 0);
+  }));
   // ---- Login ----
   $("login").addEventListener("submit", async e => {
     e.preventDefault();

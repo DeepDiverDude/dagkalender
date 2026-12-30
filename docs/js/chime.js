@@ -1,24 +1,46 @@
-// Reminder sound. Only one activity may ring at a time: the oldest one that has started and is not done.
-// It rings when it starts and then every 30 minutes. When it is marked as done, the next one takes over.
+// Reminder sound. An activity rings when it starts. After that only the oldest one that is not done
+// rings, every 30 minutes. When it is marked as done, the next one takes over.
+// Activities with an end time usually happen somewhere else. While one is going on everything is silent,
+// and reminders start again 30 minutes after it has ended.
 (function (root) {
   "use strict";
   const REPEAT_MS = 30 * 60000;
   const TAKE_OVER_MS = 60000; // a short pause, so several activities can be marked in a row without a sound
 
-  // items: today's activities in chronological order. time: "HH:MM".
-  function waiting(items, isDone, time) {
-    return items.find(a => a.sound && a.time && a.time <= time && !isDone(a)) || null;
-  }
+  const minutes = t => +t.slice(0, 2) * 60 + +t.slice(3);
 
-  // Returns { ring, state }. "state" is { date, id, next } and must be saved between calls.
-  function step(state, current, date, time, now) {
-    if (!current) return { ring: false, state: null };
-    let s = state;
-    if (!s || s.date !== date || s.id !== current.id) {
-      s = { date, id: current.id, next: current.time === time ? now : now + TAKE_OVER_MS };
+  // items: today's activities in chronological order, time: "HH:MM", now: the same moment in ms.
+  // Returns { ring, state }. "state" must be saved between calls.
+  function step(state, items, isDone, date, time, now) {
+    const open = items.filter(a => a.time && a.time <= time && !isDone(a));
+    const at = t => now - (now % 60000) + (minutes(t) - minutes(time)) * 60000;
+    const old = state && state.date === date ? state : {};
+    const result = { date, started: old.started };
+    let ring = false;
+
+    // An activity with an end time always rings when it starts, unless another one is already going on.
+    const ongoing = open.filter(a => a.endTime && time < a.endTime);
+    const starting = ongoing.find(a => a.sound && a.time === time);
+    if (starting && old.started !== starting.id && !ongoing.some(a => a.time < time)) {
+      result.started = starting.id;
+      ring = true;
     }
-    if (now < s.next) return { ring: false, state: s };
-    return { ring: true, state: { ...s, next: now + REPEAT_MS } };
+
+    const quietUntil = Math.max(0, ...open.filter(a => a.endTime).map(a => at(a.endTime) + REPEAT_MS));
+    const current = open.find(a => a.sound);
+    if (!current) return { ring, state: result };
+
+    const justStarted = current.time === time && !ongoing.length;
+    result.id = current.id;
+    result.quietUntil = quietUntil;
+    result.next = old.id === current.id ? old.next : justStarted ? now : now + TAKE_OVER_MS;
+    // The activity that kept things silent was marked as done early.
+    if (old.quietUntil > now && quietUntil <= now && !justStarted) result.next = Math.max(result.next, now + TAKE_OVER_MS);
+    if (now >= result.next && (justStarted || now >= quietUntil)) {
+      ring = true;
+      result.next = now + REPEAT_MS;
+    }
+    return { ring, state: result };
   }
 
   // Two soft bell notes, made in the browser so no sound file is needed.
@@ -47,6 +69,6 @@
     setTimeout(() => ctx.close(), 5000);
   }
 
-  root.Chime = { waiting, step, play, REPEAT_MS, TAKE_OVER_MS };
+  root.Chime = { step, play, REPEAT_MS, TAKE_OVER_MS };
   if (typeof module !== "undefined") module.exports = root.Chime;
 })(typeof window !== "undefined" ? window : globalThis);

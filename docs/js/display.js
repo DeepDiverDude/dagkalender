@@ -429,8 +429,7 @@
   try { chime = JSON.parse(localStorage.getItem("chime")); } catch {}
   function checkChime(ds, time, night) {
     if (!state.kiosk || !state.clockOk || !state.loaded || night) return;
-    const current = Chime.waiting(S.activitiesOn(state.activities, ds), a => isDone(ds, a.id), time);
-    const result = Chime.step(chime, current, ds, time, Date.now());
+    const result = Chime.step(chime, S.activitiesOn(state.activities, ds), a => isDone(ds, a.id), ds, time, Date.now());
     if (JSON.stringify(result.state) !== JSON.stringify(chime)) {
       chime = result.state;
       try { localStorage.setItem("chime", JSON.stringify(chime)); } catch {}

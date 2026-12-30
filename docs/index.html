@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="en">
+<html lang="sv">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <link rel="icon" href="data:,">
-<title>Calendar admin</title>
+<title>Kalenderadmin</title>
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/admin.css">
 </head>
@@ -23,7 +23,7 @@
     <div class="top-in">
       <p id="screen-status"></p>
       <a class="button" href="display.html" data-t="viewScreen"></a>
-      <button id="lang"></button>
+      <button data-tab="help" data-t="help"></button>
     </div>
     <nav class="top-in" id="tabs">
       <button data-tab="week" data-t="week"></button>
@@ -70,6 +70,87 @@
         <button class="primary" data-t="saveSettings"></button>
       </form>
       <button id="logout" data-t="logout"></button>
+    </section>
+    <section id="tab-help" class="help-page" hidden>
+      <h1>Hjälp</h1>
+      <p>Här på adminsidan lägger du in aktiviteter och ställer in skärmen. Allt du sparar syns på skärmen direkt. Tryck på en rubrik för att läsa mer.</p>
+
+      <h2>Aktiviteter</h2>
+      <details><summary>Lägga till en aktivitet</summary>
+        <ol>
+          <li>Gå till <b>Vecka</b> och tryck på <b>+ Lägg till</b> vid rätt dag.</li>
+          <li>Skriv vad som ska göras, välj en bild och ange när det börjar.</li>
+          <li>Tryck på <b>Spara aktivitet</b>.</li>
+        </ol>
+        <p>Korta namn blir störst och lättast att läsa. Under <b>Extra rad</b> kan du skriva något som hjälper på traven, till exempel "Eva kommer och hämtar".</p>
+        <p>Kryssa i <b>Hela dagen</b> för sådant som inte har någon tid, som en födelsedag. Det visas överst på dagen.</p>
+      </details>
+      <details><summary>Upprepa en aktivitet</summary>
+        <p>Välj under <b>Upprepa</b>: en gång, varje dag, vissa veckodagar, varje månad eller varje år. För vissa veckodagar kan du också välja varannan, var tredje eller var fjärde vecka.</p>
+        <p><b>Första dagen</b> är när aktiviteten börjar gälla. Vid varannan vecka avgör den också vilka veckor det blir. <b>Sista dagen</b> kan lämnas tom.</p>
+      </details>
+      <details><summary>Ändra eller ta bort</summary>
+        <p>Tryck på aktiviteten under <b>Vecka</b> eller <b>Alla aktiviteter</b>. Ändringar och <b>Ta bort aktivitet</b> gäller alla dagar som aktiviteten finns på.</p>
+        <p>Gäller det bara en dag? Öppna aktiviteten från den dagen under <b>Vecka</b> och tryck på <b>Hoppa över bara den här dagen</b>. Det går inte att ångra, men du kan lägga in aktiviteten igen den dagen med <b>En gång</b>.</p>
+      </details>
+      <details><summary>Sluttid</summary>
+        <p>Sluttiden är valfri. På skärmen står den under starttiden. Den passar bäst för sådant som görs på annan plats, eftersom alla påminnelser är tysta medan aktiviteten pågår.</p>
+      </details>
+      <details><summary>Klarmarkera och ångra</summary>
+        <p>På skärmen håller man fingret på aktiviteten tills den blivit grön, och svarar sedan på frågan <b>Har du gjort det här?</b> Hur länge man behöver hålla ändrar du under <b>Inställningar</b>.</p>
+        <p>Härifrån öppnar du aktiviteten från rätt dag under <b>Vecka</b> och trycker på <b>Markera som klar</b> eller <b>Ta bort klarmarkering</b>. I veckan ser du också vilken tid något blev klart.</p>
+        <p>En klarmarkering betyder bara att någon har svarat ja. Den visar inte säkert att till exempel medicinen är tagen.</p>
+      </details>
+
+      <h2>Ljud och påminnelser</h2>
+      <details><summary>Så fungerar ljudsignalen</summary>
+        <p>Kryssa i <b>Spela en ljudsignal</b> på aktiviteten. Den får då en 🔔 här i admin.</p>
+        <ul>
+          <li>Skärmen plingar när aktiviteten börjar och sedan var 30:e minut tills den är klarmarkerad.</li>
+          <li>Väntar flera plingar bara den äldsta. När den är klar tar nästa över efter en minut.</li>
+          <li>Medan en aktivitet med sluttid pågår är det tyst. Påminnelserna börjar igen 30 minuter efter sluttiden, eller tidigare om aktiviteten klarmarkeras.</li>
+          <li>På natten är det alltid tyst, och gammalt följer inte med till nästa dag.</li>
+        </ul>
+        <p>Sätt bara ljud på det viktigaste. En glömd klarmarkering håller annars tillbaka nästa påminnelse.</p>
+      </details>
+      <details><summary>Volym och testljud</summary>
+        <p>Gå till <b>Inställningar</b>, dra i <b>Volym</b> och tryck på <b>Spela ett testljud på skärmen</b>. Ljudet hörs bara från skärmen, inte från din telefon eller dator.</p>
+      </details>
+
+      <h2>Skärmen</h2>
+      <details><summary>Det här visar skärmen</summary>
+        <p>Veckodag, tid på dygnet, klocka, datum och dagens aktiviteter i tidsordning. Den aktivitet som pågår är märkt <b>Nu</b>, annars är nästa märkt <b>Härnäst</b>.</p>
+        <p><b>Visa veckan</b> öppnar hela veckan. Där kan man bläddra, eller trycka på en dag för att se den större. Skärmen går själv tillbaka till idag efter en och en halv minut.</p>
+        <p>Texten anpassas så att allt får plats. Ju fler aktiviteter på en dag, desto mindre text. Håll dig helst under 12.</p>
+      </details>
+      <details><summary>Nattläge</summary>
+        <p>Under <b>Inställningar</b> väljer du när skärmen ska släckas och tändas. Ett tryck på en släckt skärm visar den vanliga vyn. Den släcks igen efter en minut utan beröring.</p>
+      </details>
+      <details><summary>Färger</summary>
+        <p>Varje veckodag har en egen färg, som gör det lättare att känna igen dagen. Du kan byta färgerna eller välja samma färg alla dagar under <b>Inställningar</b>. <b>Använd standardfärgerna</b> återställer dem. Glöm inte att spara.</p>
+      </details>
+      <details><summary>Se skärmen på distans</summary>
+        <p>Tryck på <b>Visa skärmen</b> för att se kalendern så som den ser ut hemma. Du kan klarmarkera därifrån också. Telefonen släcks inte av nattläget.</p>
+      </details>
+
+      <h2>Om något inte fungerar</h2>
+      <details><summary>Skärmen är frånkopplad</summary>
+        <p>Högst upp på den här sidan ser du om skärmen är ansluten. Är den inte det kan strömmen eller internet ha försvunnit. Kontrollera att routern fungerar. Dra sedan ur skärmens dator ur vägguttaget, vänta tio sekunder och sätt i den igen.</p>
+        <p>Utan internet visar skärmen de aktiviteter som senast hämtades. Klarmarkeringar sparas och skickas när internet är tillbaka.</p>
+      </details>
+      <details><summary>Skärmen visar "Klockan ställs in"</summary>
+        <p>Efter ett strömavbrott hämtar skärmen rätt tid från internet. Det brukar ta någon minut. Står det kvar saknas internet.</p>
+      </details>
+      <details><summary>Ljudet hörs inte</summary>
+        <p>Kontrollera att aktiviteten har en 🔔, att det inte är natt och att ingen aktivitet med sluttid pågår. Prova sedan testljudet, och höj volymen både här och i skärmens egen meny.</p>
+      </details>
+      <details><summary>En aktivitet syns inte på skärmen</summary>
+        <p>Kontrollera att den finns på rätt dag under <b>Vecka</b>. Finns den där men inte på skärmen är skärmen troligen frånkopplad.</p>
+      </details>
+      <details><summary>Inloggning och fler som ska kunna ändra</summary>
+        <p>Du är inloggad på den här enheten tills du trycker på <b>Logga ut</b> under <b>Inställningar</b>. Logga alltid ut om du har lånat någon annans enhet.</p>
+        <p>Nya konton skapas i Firebase av den som sköter kalendern. Hur man gör står i filen README.</p>
+      </details>
     </section>
   </main>
 </div>
