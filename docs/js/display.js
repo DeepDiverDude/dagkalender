@@ -160,18 +160,22 @@
     return best;
   }
   const remembered = new Map();
-  function fitOnce(key, host, setColumns, search) {
+  function fitOnce(key, host, boxes, setColumns, search) {
     key += `|${innerWidth}x${innerHeight}`;
-    let best = remembered.get(key);
-    if (!best) {
-      best = search();
-      if (remembered.size > 60) remembered.clear();
-      remembered.set(key, best);
-    }
-    host.classList.toggle("split-words", best.split);
-    setColumns(best.columns);
-    host.style.setProperty("--fit", best.size + "px");
-    return best;
+    const use = best => {
+      host.classList.toggle("split-words", best.split);
+      setColumns(best.columns);
+      host.style.setProperty("--fit", best.size + "px");
+      return best;
+    };
+    // A remembered size is always checked: fonts may have loaded or the space may have changed since then.
+    const known = remembered.get(key);
+    if (known) use(known);
+    if (known && !overflows([...boxes, ...host.querySelectorAll(".act")], [...host.querySelectorAll(".title")])) return known;
+    const best = search();
+    if (remembered.size > 60) remembered.clear();
+    remembered.set(key, best);
+    return use(best);
   }
   const contentKey = items => JSON.stringify(items.map(a => [a.title, a.note, a.icon, a.time, a.endTime]));
   function fitList(list, items, where) {
@@ -181,7 +185,7 @@
       list.style.setProperty("--columns", columns);
       list.style.setProperty("--rows", Math.ceil(count / columns));
     };
-    return fitOnce(where + contentKey(items), list, setColumns, () => {
+    return fitOnce(where + contentKey(items), list, [list], setColumns, () => {
       const max = Math.min(list.clientWidth / 11, list.clientHeight / 7);
       return fit(list, [list], max, [1, 2, 3].filter(c => c <= count), setColumns);
     });
@@ -359,7 +363,7 @@
       b.style.setProperty("--columns", columns);
       b.style.setProperty("--rows", Math.max(1, Math.ceil(b.children.length / columns)));
     });
-    fitOnce("week" + days.map(d => contentKey(d.items)).join(), body, setColumns, () =>
+    fitOnce("week" + days.map(d => contentKey(d.items)).join(), body, boxes, setColumns, () =>
       fit(body, boxes, upright ? innerWidth / 26 : innerWidth / 60, upright ? [1, 2, 3, 4] : [1, 2], setColumns));
   }
   $("open-week").addEventListener("click", () => openWeek(S.today()));
@@ -542,7 +546,15 @@
     renderAll();
     setInterval(tick, 1000);
     addEventListener("resize", () => { renderAll(); renderToday(true); });
-    document.fonts?.ready.then(() => renderToday(true));
+    // Sizes measured before the fonts arrived are wrong, so measure again.
+    const measureAgain = () => { remembered.clear(); weekKey = ""; renderAll(); renderToday(true); };
+    document.fonts?.ready.then(measureAgain);
+    document.fonts?.addEventListener("loadingdone", measureAgain);
+    // Safety net: whenever the list gets another size, make sure that nothing is cut off.
+    new ResizeObserver(() => {
+      const list = $("list");
+      if (state.view === "today" && list.clientHeight && overflows([list, ...list.querySelectorAll(".act")], [])) renderToday(true);
+    }).observe($("list"));
     let stopRole = null;
     store.onUser(user => {
       stopRole?.();
