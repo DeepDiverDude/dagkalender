@@ -2,12 +2,10 @@
   "use strict";
   const S = Schedule;
   const $ = id => document.getElementById(id);
-  const DEFAULT_PIN = "1234";
-  const LOCK_AFTER_MS = 5 * 60000;
   const ICONS = ["", "💊", "🥣", "🍽️", "🍲", "☕", "🚿", "🪥", "👕", "🚶", "🏠", "👩‍⚕️", "🏥", "🦷", "💇", "📞", "👪", "🎂", "🎵", "📺", "📖", "🛒", "🧹", "🧽", "🧺", "🛏️", "🏋️", "🤸", "🚴", "🏊", "🗑️", "🐕", "🌷", "🚗", "🚌", "⛪", "🎣", "😴"];
 
   const store = createStore();
-  const state = { activities: {}, settings: {}, done: {}, status: null, weekOf: S.weekStart(S.today()), tab: "week", unlocked: false, pin: undefined, connected: false };
+  const state = { activities: {}, settings: {}, done: {}, status: null, weekOf: S.weekStart(S.today()), tab: "week", ready: false, connected: false };
 
   let lang = "en";
   try { lang = localStorage.getItem("admin-lang") || "en"; } catch {}
@@ -73,8 +71,8 @@
   }
   function render() {
     $("demo").hidden = !store.demo;
-    $("app").hidden = !state.unlocked;
-    if (!state.unlocked) return;
+    $("app").hidden = !state.ready;
+    if (!state.ready) return;
     document.querySelectorAll("#tabs button").forEach(b => {
       if (b.dataset.tab === state.tab) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
       $("tab-" + b.dataset.tab).hidden = b.dataset.tab !== state.tab;
@@ -85,7 +83,6 @@
       : t("screenOff", new Date(st.seen).toLocaleString(t("locale"), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }));
     renderWeek();
     renderAll();
-    $("pin-default").hidden = (state.pin || DEFAULT_PIN) !== DEFAULT_PIN;
   }
   function repeatText(a) {
     if (a.repeat === "weekly") {
@@ -100,7 +97,7 @@
   function activityButton(a, sub, right) {
     const b = el("button", "act");
     b.type = "button";
-    const text = el("span", "", a.title);
+    const text = el("span", "", a.title + (a.sound && a.time ? " 🔔" : ""));
     if (sub) text.append(el("small", "", sub));
     const time = el("b", "", a.time || t("allDay").split(",")[0]);
     if (a.time && a.endTime) time.append(el("small", "", t("until", a.endTime)));
@@ -152,6 +149,7 @@
     f.start.value = n.start || "22:00";
     f.end.value = n.end || "07:00";
     f.holdSeconds.value = state.settings.holdSeconds || 1.5;
+    f.volume.value = state.settings.volume ?? 70;
     fillColors(state.settings.colors);
   }
 
@@ -184,6 +182,7 @@
     f.allDay.checked = !!a && !a.time;
     f.time.value = a?.time || "";
     f.endTime.value = a?.endTime || "";
+    f.sound.checked = !!a?.sound;
     f.repeat.value = a?.repeat || "once";
     f.date.value = start;
     f.end.value = a?.end || "";
@@ -206,6 +205,8 @@
   function updateForm() {
     const once = f.repeat.value === "once";
     $("time-field").hidden = f.allDay.checked;
+    $("sound-field").hidden = f.allDay.checked;
+    $("sound-help").hidden = f.allDay.checked || !f.sound.checked;
     $("weekly").hidden = f.repeat.value !== "weekly";
     $("end-field").hidden = once;
     $("date-label").textContent = t(once ? "date" : "startDate");
@@ -227,6 +228,7 @@
       time: f.allDay.checked ? "" : f.time.value, repeat, date: f.date.value
     };
     if (a.time && f.endTime.value) a.endTime = f.endTime.value;
+    if (a.time && f.sound.checked) a.sound = true;
     if (repeat === "weekly") { a.days = days; a.interval = +f.interval.value; }
     if (repeat !== "once" && f.end.value) a.end = f.end.value;
     const old = editing.id && state.activities[editing.id];
@@ -249,6 +251,11 @@
 
   // ---- Settings ----
   $("settings").addEventListener("input", showColorMode);
+  $("test-sound").addEventListener("click", async () => {
+    const chosen = +$("settings").elements.volume.value;
+    if (!(await save("settings/volume", chosen))) return;
+    await save("settings/testSound", Date.now(), t(state.status?.online ? "testSent" : "testOffline"));
+  });
   $("reset-colors").addEventListener("click", () => fillColors(null));
   $("settings").addEventListener("submit", e => {
     e.preventDefault();
@@ -257,23 +264,8 @@
       mode: s.colorMode.value, same: s.same.value,
       days: [...document.querySelectorAll("#day-colors input")].map(i => i.value).join(",")
     };
-    save("settings", { colors, holdSeconds: +s.holdSeconds.value, night: { enabled: s.enabled.checked, start: s.start.value, end: s.end.value } }, t("saved"));
+    save("settings", { colors, volume: +s.volume.value, holdSeconds: +s.holdSeconds.value, night: { enabled: s.enabled.checked, start: s.start.value, end: s.end.value } }, t("saved"));
   });
-  $("change-pin").addEventListener("submit", async e => {
-    e.preventDefault();
-    const p = e.target.elements, error = e.target.querySelector(".error");
-    error.textContent = "";
-    if (p.a.value !== p.b.value) { error.textContent = t("pinMismatch"); return; }
-    try {
-      if (!state.connected) throw new Error("offline");
-      await store.setPin(p.a.value);
-      state.pin = p.a.value;
-      e.target.reset();
-      render();
-      toast(t("saved"));
-    } catch (err) { console.error(err); toast(t("saveFailed")); }
-  });
-
   // ---- Navigation ----
   let stopDone = [];
   function goToWeek(ds) {
@@ -299,7 +291,7 @@
     applyTexts();
   });
 
-  // ---- Login and PIN ----
+  // ---- Login ----
   $("login").addEventListener("submit", async e => {
     e.preventDefault();
     const form = e.target, error = form.querySelector(".error");
@@ -307,63 +299,32 @@
     try { await store.signIn(form.elements.email.value, form.elements.password.value); form.reset(); }
     catch (err) { console.error(err); error.textContent = t("loginFailed"); }
   });
-  let wrong = 0, waitUntil = 0;
-  $("pin").addEventListener("submit", e => {
-    e.preventDefault();
-    const input = e.target.elements.pin, error = e.target.querySelector(".error"), typed = input.value;
-    input.value = "";
-    if (Date.now() < waitUntil) { error.textContent = t("pinWait"); return; }
-    if (state.pin === undefined) { error.textContent = t("noConnection"); return; }
-    if (typed !== (state.pin || DEFAULT_PIN)) {
-      error.textContent = t("wrongPin");
-      if (++wrong >= 5) { wrong = 0; waitUntil = Date.now() + 30000; error.textContent = t("pinWait"); }
-      return;
-    }
-    wrong = 0;
-    error.textContent = "";
-    lastUse = Date.now();
-    state.unlocked = true;
-    $("pin").hidden = true;
-    startData();
-    goToWeek(state.weekOf);
-  });
-  function lock() {
-    if ($("editor").open) $("editor").close();
-    state.unlocked = false;
-    $("pin").hidden = false;
-    render();
-    $("pin").elements.pin.focus();
-  }
-  $("lock").addEventListener("click", lock);
-  const logout = () => store.demo ? lock() : store.signOut().then(() => location.reload());
-  $("logout").addEventListener("click", logout);
-  $("pin-logout").addEventListener("click", logout);
-  let lastUse = Date.now();
-  ["pointerdown", "keydown"].forEach(type => addEventListener(type, () => { lastUse = Date.now(); }, true));
-  const checkIdle = () => { if (state.unlocked && Date.now() - lastUse > LOCK_AFTER_MS) lock(); };
-  setInterval(checkIdle, 5000);
-  document.addEventListener("visibilitychange", checkIdle);
+  $("logout").addEventListener("click", () => store.signOut().then(() => location.reload()));
 
-  let started = false;
+  let started = false, settingsLoaded = false;
   function startData() {
     if (started) return;
     started = true;
     store.watch("activities", v => { state.activities = v || {}; render(); }, console.error);
-    store.watch("settings", v => { state.settings = v || {}; Colors.apply(state.settings.colors); }, console.error);
+    store.watch("settings", v => { 
+      state.settings = v || {};
+      Colors.apply(state.settings.colors);
+      if (!settingsLoaded) { settingsLoaded = true; fillSettings(); }
+    }, console.error);
     store.watch("status", v => { state.status = v; render(); }, console.error);
   }
   applyTexts();
   store.onConnected(up => { state.connected = up; });
   store.onUser(user => {
     $("login").hidden = !!user;
-    if (!user) return;
+    if (!user) { if (state.ready) location.reload(); return; }
     const denied = async () => { await store.signOut(); $("login").querySelector(".error").textContent = t("noAccess"); };
     store.watchRole(user.uid, role => {
       if (role !== "admin") return denied();
-      if (state.unlocked) return;
-      $("pin").hidden = false;
-      $("pin").elements.pin.focus();
-      store.watchPin(pin => { state.pin = pin; if (state.unlocked) render(); }, console.error);
+      if (state.ready) return;
+      state.ready = true;
+      startData();
+      goToWeek(state.weekOf);
     }, denied);
   });
 })();

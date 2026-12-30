@@ -4,8 +4,8 @@ button, .button { min-height: 44px; padding: .45rem .9rem; background: var(--she
 button:hover, .button:hover { background: var(--ground); }
 .primary { background: var(--ink); color: #fff; } .primary:hover { background: var(--soft); }
 .danger { color: var(--error); border-color: var(--error); }
-.plain { border: 0; background: none; text-decoration: underline; font-weight: 500; }
 input, select { width: 100%; min-height: 46px; padding: .5rem .7rem; border: 1.5px solid var(--soft); border-radius: 6px; background: #fff; }
+input[type=range] { padding: 0; border: 0; accent-color: var(--ink); }
 input[type=color] { padding: 3px; cursor: pointer; }
 input[type=radio] { width: 24px; min-height: 24px; accent-color: var(--ink); }
 .colors { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: .7rem; width: 100%; }
@@ -20,7 +20,6 @@ fieldset { border: 0; padding: 0; min-width: 0; } legend { font-weight: 600; pad
 .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .9rem; align-items: end; }
 
 .gate { max-width: 21rem; margin: 14vh auto 0; padding: 0 1rem; display: grid; gap: 1rem; }
-#pin input { font-size: 2rem; text-align: center; letter-spacing: .4em; }
 
 .top { background: var(--sheet); border-bottom: 1.5px solid var(--ink); position: sticky; top: 0; z-index: 2; }
 .top-in, main { max-width: 62rem; margin: 0 auto; padding: .6rem 1rem; }

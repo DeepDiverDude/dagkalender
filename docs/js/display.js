@@ -423,6 +423,28 @@
     sending = false;
   }
 
+  // ---- Reminder sound: only from the wall screen, and never at night ----
+  const volume = () => (state.settings.volume ?? 70) / 100;
+  let chime = null;
+  try { chime = JSON.parse(localStorage.getItem("chime")); } catch {}
+  function checkChime(ds, time, night) {
+    if (!state.kiosk || !state.clockOk || !state.loaded || night) return;
+    const current = Chime.waiting(S.activitiesOn(state.activities, ds), a => isDone(ds, a.id), time);
+    const result = Chime.step(chime, current, ds, time, Date.now());
+    if (JSON.stringify(result.state) !== JSON.stringify(chime)) {
+      chime = result.state;
+      try { localStorage.setItem("chime", JSON.stringify(chime)); } catch {}
+    }
+    if (result.ring) Chime.play(volume());
+  }
+  // The admin page can ask for a test sound by writing a new number here.
+  let testSeen;
+  function checkTestSound() {
+    const test = state.settings.testSound || 0;
+    if (testSeen !== undefined && test && test !== testSeen && state.kiosk) Chime.play(volume());
+    testSeen = test;
+  }
+
   // ---- Clockwork ----
   let ticks = 0, lastMinute = "";
   function tick() {
@@ -440,6 +462,7 @@
       const minute = S.timeOf(now) + state.clockOk;
       if (minute !== lastMinute) { lastMinute = minute; if (state.view === "today") renderToday(); }
     }
+    if (ticks % 5 === 0) checkChime(ds, S.timeOf(now), night);
     if (state.asleep ? ticks % 2 === 0 : ticks % 30 === 0) sendScreen();
     if (state.kiosk && ticks % 20 === 0) checkLocal();
     showNotice();
@@ -481,7 +504,7 @@
     if (started) return;
     started = true;
     store.watch("activities", v => { state.activities = v || {}; state.loaded = true; renderSoon(); }, gone);
-    store.watch("settings", v => { state.settings = v || {}; saveCache(); applyColors(); }, gone);
+    store.watch("settings", v => { state.settings = v || {}; saveCache(); applyColors(); checkTestSound(); }, gone);
     watchToday();
     store.onConnected(up => {
       state.connected = up;

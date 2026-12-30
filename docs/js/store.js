@@ -22,9 +22,6 @@
       watchRole: (uid, cb, fail) => FB.onValue(FB.ref(db, `members/${uid}`), s => cb(s.val()), fail),
       watch: (path, cb, fail) => FB.onValue(at(path), s => cb(s.val()), fail),
       set: (path, value) => FB.set(at(path), value),
-      // The PIN lives outside "calendar" so the wall screen's account cannot read it.
-      watchPin: (cb, fail) => FB.onValue(FB.ref(db, "admin/pin"), s => cb(s.val()), fail),
-      setPin: pin => FB.set(FB.ref(db, "admin/pin"), pin),
       newId: () => FB.push(at("activities")).key,
       onConnected: cb => FB.onValue(FB.ref(db, ".info/connected"), s => cb(!!s.val())),
       // Lets the admin page show whether the wall screen is running.
@@ -61,8 +58,6 @@
         try { localStorage.setItem(KEY, JSON.stringify(memory)); } catch {}
         notify();
       },
-      watchPin: cb => { setTimeout(() => cb(memory.pin || null)); return () => {}; },
-      setPin: async pin => { memory.pin = pin; try { localStorage.setItem(KEY, JSON.stringify(memory)); } catch {} },
       newId: () => "a" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
       onConnected: cb => setTimeout(() => cb(true)),
       reportOnline: async () => {}

@@ -18,20 +18,11 @@
   <button class="primary" data-t="login"></button>
 </form>
 
-<form id="pin" class="gate" hidden>
-  <h1 data-t="enterPin"></h1>
-  <input name="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" data-label="enterPin" required>
-  <p class="error" role="alert"></p>
-  <button class="primary" data-t="unlock"></button>
-  <button type="button" id="pin-logout" class="plain" data-t="logout"></button>
-</form>
-
 <div id="app" hidden>
   <header class="top">
     <div class="top-in">
       <p id="screen-status"></p>
       <a class="button" href="display.html" data-t="viewScreen"></a>
-      <button id="lock" data-t="lock"></button>
       <button id="lang"></button>
     </div>
     <nav class="top-in" id="tabs">
@@ -66,6 +57,9 @@
         <p class="help" data-t="nightHelp"></p>
         <h2 data-t="hold"></h2>
         <label><span data-t="holdSeconds"></span><input type="number" name="holdSeconds" min="0.5" max="5" step="0.5" required></label>
+        <h2 data-t="soundTitle"></h2>
+        <label><span data-t="volume"></span><input type="range" name="volume" min="0" max="100" step="5"></label>
+        <button type="button" id="test-sound" data-t="testSound"></button>
         <h2 data-t="colors"></h2>
         <p class="help" data-t="colorsHelp"></p>
         <label class="check"><input type="radio" name="colorMode" value="weekday"><span data-t="colorWeekday"></span></label>
@@ -74,17 +68,6 @@
         <div id="same-color" class="colors"><label><span data-t="color"></span><input type="color" name="same"></label></div>
         <button type="button" id="reset-colors" data-t="resetColors"></button>
         <button class="primary" data-t="saveSettings"></button>
-      </form>
-      <form id="change-pin" class="card">
-        <h2 data-t="changePin"></h2>
-        <p id="pin-default" class="warn" data-t="pinDefault" hidden></p>
-        <div class="pair">
-          <label><span data-t="newPin"></span><input type="password" name="a" inputmode="numeric" pattern="[0-9]{4,8}" maxlength="8" autocomplete="off" required></label>
-          <label><span data-t="repeatPin"></span><input type="password" name="b" inputmode="numeric" pattern="[0-9]{4,8}" maxlength="8" autocomplete="off" required></label>
-        </div>
-        <p class="help" data-t="pinHelp"></p>
-        <p class="error" role="alert"></p>
-        <button class="primary" data-t="savePin"></button>
       </form>
       <button id="logout" data-t="logout"></button>
     </section>
@@ -107,6 +90,8 @@
       <label><span data-t="time"></span><input type="time" name="time"></label>
       <label><span data-t="endTime"></span><input type="time" name="endTime"></label>
     </div>
+    <label class="check" id="sound-field"><input type="checkbox" name="sound"><span data-t="sound"></span></label>
+    <p id="sound-help" class="help" data-t="soundHelp" hidden></p>
     <p id="night-warning" class="warn" data-t="nightWarning" hidden></p>
     <label><span data-t="repeat"></span>
       <select name="repeat">

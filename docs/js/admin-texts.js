@@ -3,14 +3,13 @@ window.ADMIN_TEXTS = {
     locale: "en-GB", other: "Svenska", pageTitle: "Calendar admin",
     login: "Log in", logout: "Log out", email: "Email", password: "Password",
     loginFailed: "Could not log in. Check the email and password.", noAccess: "This account does not have admin access. See the README, step 1.",
-    enterPin: "Enter PIN", unlock: "Unlock", wrongPin: "Wrong PIN.", pinWait: "Too many attempts. Wait 30 seconds.", lock: "Lock", noConnection: "No connection. The PIN cannot be checked until you are online.",
     viewScreen: "View the screen", screenOn: "The wall screen is online", screenOff: "The wall screen has been offline since {0}", screenNever: "The wall screen has not connected yet",
     week: "Week", allActivities: "All activities", settings: "Settings",
     demo: "Demo mode: Firebase is not set up, so changes stay in this browser only.",
     prevWeek: "← Previous", nextWeek: "Next →", thisWeek: "Go to this week", weekNo: "Week {0}", today: "Today",
     add: "Add", addActivity: "Add activity", editActivity: "Edit activity", nothing: "Nothing planned", noActivities: "No activities yet. Add the first one.",
-    title: "Activity", icon: "Picture", noIcon: "None", note: "Extra line, shown in smaller text (optional)", allDay: "All day, no set time", time: "Starts", endTime: "Ends (optional)", until: "to {0}", endTimeBefore: "The end time must be later than the start time.",
-    nightWarning: "The screen is dark at this time. See Settings, Night mode.",
+    title: "Activity", icon: "Picture", noIcon: "None", note: "Extra line, shown in smaller text (optional)", allDay: "All day, no set time", sound: "Play a sound", soundHelp: "The wall screen rings when the activity starts, then every 30 minutes until it is marked as done. If several are waiting, only the oldest one rings.", soundTitle: "Sound", volume: "Volume", testSound: "Play a test sound on the screen", testSent: "Test sound sent to the screen", testOffline: "The screen is offline, so no sound is played", time: "Starts", endTime: "Ends (optional)", until: "to {0}", endTimeBefore: "The end time must be later than the start time.",
+    nightWarning: "The screen is dark and silent at this time. See Settings, Night mode.",
     repeat: "Repeat", once: "One time", daily: "Every day", weekly: "Certain weekdays", monthly: "Every month, same date", yearly: "Every year, same date",
     onDays: "Weekdays", interval: "How often", every1: "Every week", every2: "Every second week", every3: "Every third week", every4: "Every fourth week",
     date: "Date", startDate: "First day", end: "Last day (optional)", pickDay: "Choose at least one weekday.", pickTime: "Set a time, or tick All day.", endBefore: "The last day is before the first day.",
@@ -18,21 +17,19 @@ window.ADMIN_TEXTS = {
     saved: "Saved", deleted: "Deleted", saveFailed: "Could not save. Check the connection and try again.",
     markDone: "Mark as done", unmarkDone: "Remove done mark", skipDay: "Skip this day only", skipped: "Removed from this day", doneAt: "Done {0}", ended: "Ended",
     night: "Night mode", nightOn: "Turn the screen off at night", nightFrom: "Off from", nightTo: "On again at", nightHelp: "A touch turns the screen on. It goes dark again after one minute.",
-    hold: "Marking as done", holdSeconds: "Seconds to hold a finger on an activity", saveSettings: "Save settings", colors: "Colours", colorsHelp: "Used behind the clock at the top and in the bar at the bottom. The text becomes dark or light by itself.", colorWeekday: "One colour for each weekday", colorSame: "The same colour every day", color: "Colour", resetColors: "Use the standard colours",
-    changePin: "Change PIN", pinDefault: "The PIN is still 1234. Change it.", newPin: "New PIN (4 to 8 digits)", repeatPin: "Repeat new PIN", pinHelp: "The PIN is shared by everyone who administers the calendar.", savePin: "Save PIN", pinMismatch: "The two PINs are not the same."
+    hold: "Marking as done", holdSeconds: "Seconds to hold a finger on an activity", saveSettings: "Save settings", colors: "Colours", colorsHelp: "Used behind the clock at the top and in the bar at the bottom. The text becomes dark or light by itself.", colorWeekday: "One colour for each weekday", colorSame: "The same colour every day", color: "Colour", resetColors: "Use the standard colours"
   },
   sv: {
     locale: "sv-SE", other: "English", pageTitle: "Kalenderadmin",
     login: "Logga in", logout: "Logga ut", email: "E-post", password: "Lösenord",
     loginFailed: "Det gick inte att logga in. Kontrollera e-post och lösenord.", noAccess: "Kontot har inte adminbehörighet. Se README, steg 1.",
-    enterPin: "Ange pinkod", unlock: "Lås upp", wrongPin: "Fel pinkod.", pinWait: "För många försök. Vänta 30 sekunder.", lock: "Lås", noConnection: "Ingen anslutning. Pinkoden kan inte kontrolleras förrän du är online.",
     viewScreen: "Visa skärmen", screenOn: "Skärmen är ansluten", screenOff: "Skärmen har varit frånkopplad sedan {0}", screenNever: "Skärmen har inte anslutit ännu",
     week: "Vecka", allActivities: "Alla aktiviteter", settings: "Inställningar",
     demo: "Demoläge: Firebase är inte inställt, så ändringar sparas bara i den här webbläsaren.",
     prevWeek: "← Föregående", nextWeek: "Nästa →", thisWeek: "Gå till den här veckan", weekNo: "Vecka {0}", today: "Idag",
     add: "Lägg till", addActivity: "Lägg till aktivitet", editActivity: "Ändra aktivitet", nothing: "Inget inplanerat", noActivities: "Inga aktiviteter ännu. Lägg till den första.",
-    title: "Aktivitet", icon: "Bild", noIcon: "Ingen", note: "Extra rad som visas i mindre text (valfritt)", allDay: "Hela dagen, ingen bestämd tid", time: "Börjar", endTime: "Slutar (valfritt)", until: "till {0}", endTimeBefore: "Sluttiden måste vara senare än starttiden.",
-    nightWarning: "Skärmen är släckt vid den här tiden. Se Inställningar, Nattläge.",
+    title: "Aktivitet", icon: "Bild", noIcon: "Ingen", note: "Extra rad som visas i mindre text (valfritt)", allDay: "Hela dagen, ingen bestämd tid", sound: "Spela en ljudsignal", soundHelp: "Väggskärmen plingar när aktiviteten börjar och sedan var 30:e minut tills den är klarmarkerad. Väntar flera plingar bara den äldsta.", soundTitle: "Ljud", volume: "Volym", testSound: "Spela ett testljud på skärmen", testSent: "Testljud skickat till skärmen", testOffline: "Skärmen är inte ansluten, så inget ljud spelas", time: "Börjar", endTime: "Slutar (valfritt)", until: "till {0}", endTimeBefore: "Sluttiden måste vara senare än starttiden.",
+    nightWarning: "Skärmen är släckt och tyst vid den här tiden. Se Inställningar, Nattläge.",
     repeat: "Upprepa", once: "En gång", daily: "Varje dag", weekly: "Vissa veckodagar", monthly: "Varje månad, samma datum", yearly: "Varje år, samma datum",
     onDays: "Veckodagar", interval: "Hur ofta", every1: "Varje vecka", every2: "Varannan vecka", every3: "Var tredje vecka", every4: "Var fjärde vecka",
     date: "Datum", startDate: "Första dagen", end: "Sista dagen (valfritt)", pickDay: "Välj minst en veckodag.", pickTime: "Ange en tid, eller kryssa i Hela dagen.", endBefore: "Sista dagen är före första dagen.",
@@ -40,7 +37,6 @@ window.ADMIN_TEXTS = {
     saved: "Sparat", deleted: "Borttagen", saveFailed: "Det gick inte att spara. Kontrollera anslutningen och försök igen.",
     markDone: "Markera som klar", unmarkDone: "Ta bort klarmarkering", skipDay: "Hoppa över bara den här dagen", skipped: "Borttagen från den här dagen", doneAt: "Klar {0}", ended: "Avslutad",
     night: "Nattläge", nightOn: "Släck skärmen på natten", nightFrom: "Släck från", nightTo: "Tänd igen", nightHelp: "Ett tryck tänder skärmen. Den släcks igen efter en minut.",
-    hold: "Klarmarkering", holdSeconds: "Sekunder man håller fingret på en aktivitet", saveSettings: "Spara inställningar", colors: "Färger", colorsHelp: "Används bakom klockan överst och i fältet längst ner. Texten blir mörk eller ljus av sig själv.", colorWeekday: "En färg för varje veckodag", colorSame: "Samma färg alla dagar", color: "Färg", resetColors: "Använd standardfärgerna",
-    changePin: "Byt pinkod", pinDefault: "Pinkoden är fortfarande 1234. Byt den.", newPin: "Ny pinkod (4 till 8 siffror)", repeatPin: "Upprepa ny pinkod", pinHelp: "Pinkoden är gemensam för alla som administrerar kalendern.", savePin: "Spara pinkod", pinMismatch: "Pinkoderna är inte lika."
+    hold: "Klarmarkering", holdSeconds: "Sekunder man håller fingret på en aktivitet", saveSettings: "Spara inställningar", colors: "Färger", colorsHelp: "Används bakom klockan överst och i fältet längst ner. Texten blir mörk eller ljus av sig själv.", colorWeekday: "En färg för varje veckodag", colorSame: "Samma färg alla dagar", color: "Färg", resetColors: "Använd standardfärgerna"
   }
 };

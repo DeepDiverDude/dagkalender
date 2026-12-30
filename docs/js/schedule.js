@@ -23,7 +23,7 @@
   };
   const daysInMonth = (y, m) => new Date(Date.UTC(y, m, 0)).getUTCDate();
 
-  // Activity: { title, icon, note, time ("" = all day), endTime (optional), repeat, date, end, days, interval, skip }
+  // Activity: { title, icon, note, time ("" = all day), endTime (optional), sound (optional), repeat, date, end, days, interval, skip }
   // "date" is the date of a one-time activity, or the first day of a recurring one.
   function occursOn(a, ds) {
     if (!a || !a.date || ds < a.date) return false;
